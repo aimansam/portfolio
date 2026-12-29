@@ -23,7 +23,7 @@ Stack: plain HTML, CSS and ES modules. No framework, bundler, TypeScript or unit
 5. **No AI attribution in commits or PRs:** no `Co-Authored-By`, no "Generated with". Use a plain message, such as `Gallery: fix three captions`.
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
 7. **Assume everything committed is public.** The repo is public, and Pages also serves most of its root, including Markdown and draft posts under `/content/`. `draft: true` hides a post from the blog; it does not keep it secret.
-8. **Never commit secrets.** The ignored `cms-auth/` folder is a leftover of the removed CMS and may still hold real ones in `.dev.vars`.
+8. **Never commit secrets.** The Cloudflare deploy credentials live in GitHub Actions secrets, not in the repo.
 
 ## Commands
 
