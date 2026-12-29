@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'cms-auth', 'docs', 'scripts', 'dist']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'docs', 'scripts', 'dist']);
 const problems = [];
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

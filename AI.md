@@ -12,8 +12,6 @@ One repo builds three static sites for Aiman Sam (handle `zx10r`), a penetration
 | Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `js/blog.js`, shell in `scripts/build-blog.js` | `dist/blog` | Cloudflare Workers static assets |
 | Link hub | aimansam.my | `card/` | `dist/card` | Cloudflare Workers static assets |
 
-`cms-auth/` is a separate Cloudflare Worker: the GitHub OAuth proxy for Decap CMS at `/admin`. It is deployed by hand (`npm run cms:auth:deploy`), not by CI.
-
 Stack: plain HTML, CSS and ES modules. No framework, bundler, TypeScript or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
 
 ## Rules
@@ -25,7 +23,7 @@ Stack: plain HTML, CSS and ES modules. No framework, bundler, TypeScript or unit
 5. **No AI attribution in commits or PRs:** no `Co-Authored-By`, no "Generated with". Use a plain message, such as `Gallery: fix three captions`.
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
 7. **Assume everything committed is public.** The repo is public, and Pages also serves most of its root, including Markdown and draft posts under `/content/`. `draft: true` hides a post from the blog; it does not keep it secret.
-8. **Never commit secrets.** `cms-auth/.dev.vars` holds real ones and is ignored.
+8. **Never commit secrets.** The ignored `cms-auth/` folder is a leftover of the removed CMS and may still hold real ones in `.dev.vars`.
 
 ## Commands
 
@@ -86,7 +84,6 @@ Consequences:
 | Header and footer links | `navigation.json`, `footer.json` (blog: `BLOG_SHELL` in `scripts/build-blog.js`) |
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
-| CMS fields | `admin/config.yml`, whenever a JSON shape changes |
 
 The latest posts on the home page come from the generated `blog-preview.json`. The `blogPreview` block in `index.json` is only a fallback.
 
@@ -159,9 +156,3 @@ For anything visible, open the affected pages in a headless browser (Python Play
 `.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check → prerender, then publishes the portfolio to Pages. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
 
 The Pages step copies the repo root minus an exclude list. A new top-level file or folder is published unless you add it to that list.
-
-## Known issues
-
-Checked 2026-12-30. Delete each line once it is fixed.
-
-- `admin/config.yml` does not cover every JSON field, so some can only be edited in the files: hero `tagline` and `availability`; project card `id`, `summary`, `tools` and `githubUrl`; certificate `image`. The gallery, `index.json` and case studies have no CMS entry at all.

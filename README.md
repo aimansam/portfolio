@@ -1,18 +1,17 @@
 # Aiman Sam Portfolio
 
-Live at **[portfolio.aimansam.my](https://portfolio.aimansam.my)**, with the blog at **[pwn.aimansam.my](https://pwn.aimansam.my)** and a link hub at **[aimansam.my](https://aimansam.my)** — a penetration tester and web developer portfolio with security writeups, offensive security labs, and a Decap CMS-powered blog.
+Live at **[portfolio.aimansam.my](https://portfolio.aimansam.my)**, with the blog at **[pwn.aimansam.my](https://pwn.aimansam.my)** and a link hub at **[aimansam.my](https://aimansam.my)** — a penetration tester and web developer portfolio with security writeups, offensive security labs, and a Markdown blog.
 
 [![Live Site](https://img.shields.io/badge/Live-portfolio.aimansam.my-0055CC?logo=world-wide-web)](https://portfolio.aimansam.my)
 [![nginx](https://img.shields.io/badge/nginx-alpine-009639?logo=nginx)](https://nginx.org/)
 [![Docker](https://img.shields.io/badge/Docker-2499ED?logo=docker)](https://docker.com/)
-[![Decap CMS](https://img.shields.io/badge/Decap-CMS-29b6e8?logo=decap)](https://decapcms.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
 ## What It Is
 
-The source for three small sites that share one repo, one set of content and one look: a link hub, a portfolio and a blog. Everything is driven by JSON and Markdown files that you edit directly or through Decap CMS.
+The source for three small sites that share one repo, one set of content and one look: a link hub, a portfolio and a blog. Everything is driven by JSON and Markdown files that you edit directly.
 
 **Built for:** security professionals who want a portfolio that looks credible and is easy to maintain: edit a file, push, and the sites update.
 
@@ -44,7 +43,6 @@ content/ (JSON + Markdown)  ──►  npm run build  ──►  portfolio pages
 - **One build, three outputs.** `npm run build` writes the portfolio pages in place, the blog to `dist/blog` and the link hub to `dist/card`. The three addresses live in `content/site/sites.json`.
 - **Deploys.** Pushing to `main` runs `.github/workflows/deploy.yml`: the portfolio goes to GitHub Pages, and the blog and link hub are deployed to Cloudflare with `wrangler` (`wrangler.blog.jsonc`, `wrangler.card.jsonc`). A daily run also publishes posts scheduled for a future date.
 - **Self-hosting.** The `Dockerfile` has one nginx target per site (`portfolio`, `blog`, `card`), and `docker-compose.yml` runs all three.
-- **CMS.** Decap CMS runs at `/admin` on the portfolio, authenticates via GitHub OAuth through a Cloudflare Workers proxy (`cms-auth-portfolio.aimansam.my`), and writes back to `main`. Open a new post on `pwn.aimansam.my/posts/<slug>/` once it deploys, since the CMS preview link can only point at the portfolio.
 
 Full setup steps (Cloudflare apps, secrets, email, analytics) are in [docs/deployment.md](docs/deployment.md).
 
@@ -62,16 +60,13 @@ docker compose up -d
 
 # Visit
 http://localhost:5200
-
-# Admin CMS (when deployed with auth proxy)
-http://localhost:5200/admin
 ```
 
 ---
 
 ## Content Model
 
-All site content is JSON. Edit the files directly or use Decap CMS.
+Site content is JSON and blog posts are Markdown. Edit the files directly.
 
 ```
 content/
@@ -202,7 +197,6 @@ portfolio/
 │   ├── main.js, blog.js        # Portfolio and blog entry points
 │   └── modules/                # utils, markup, apply, content, ui, motion, fx, boot, markdown, blog-render
 ├── assets/                     # Icons, images (WebP, SVG diagrams), resume
-├── admin/                      # Decap CMS
 ├── scripts/
 │   ├── build-blog.js           # Blog site (dist/blog) and redirect pages
 │   ├── build-card.js           # Link hub (dist/card)
@@ -220,7 +214,7 @@ portfolio/
 
 ## Repo Metadata
 
-- **Topics:** `portfolio`, `pentester`, `security-writeups`, `decap-cms`, `nginx`, `docker`, `static-site`
+- **Topics:** `portfolio`, `pentester`, `security-writeups`, `nginx`, `docker`, `static-site`
 - **Description:** Penetration Tester & Red Team Portfolio — security writeups, offensive security labs, and case studies.
 
 ---

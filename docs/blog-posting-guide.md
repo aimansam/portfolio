@@ -18,7 +18,7 @@ When it reads well, set `draft: false` in the header (or delete the line), then:
 git add content && git commit -m "Publish: My Post Title" && git push origin main
 ```
 
-CI builds, checks, prerenders and deploys. You can also write posts in the `/admin` CMS, which edits the same files.
+CI builds, checks, prerenders and deploys.
 
 ## Post Layout
 

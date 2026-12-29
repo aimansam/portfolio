@@ -43,7 +43,7 @@ jobs:
           mkdir staging
           # 1. Copy root portfolio files (excluding source/git folders)
           # This assumes your main portfolio is at the root
-          rsync -av --exclude='cms-auth' --exclude='scripts' --exclude='docs' --exclude='node_modules' --exclude='Dockerfile' --exclude='docker-compose.yml' --exclude='worker-configuration.d.ts' --exclude='public' --exclude='.git*' --exclude='staging' --exclude='dist' --exclude='card' --exclude='blog-site' --exclude='nginx-static.conf' --exclude='wrangler.*.jsonc' ./ staging/
+          rsync -av --exclude='scripts' --exclude='docs' --exclude='node_modules' --exclude='Dockerfile' --exclude='docker-compose.yml' --exclude='worker-configuration.d.ts' --exclude='public' --exclude='.git*' --exclude='staging' --exclude='dist' --exclude='card' --exclude='blog-site' --exclude='nginx-static.conf' --exclude='wrangler.*.jsonc' ./ staging/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

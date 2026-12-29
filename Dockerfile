@@ -55,7 +55,6 @@ COPY --from=build /workspace/assets/images/badges /usr/share/nginx/html/assets/i
 COPY ./css /usr/share/nginx/html/css
 COPY --from=build /workspace/css/site.css /usr/share/nginx/html/css/site.css
 COPY ./js /usr/share/nginx/html/js
-COPY ./admin /usr/share/nginx/html/admin
 COPY ./project-pages /usr/share/nginx/html/project-pages
 
 EXPOSE 80
