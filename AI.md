@@ -1,6 +1,6 @@
 # AI.md
 
-Working notes for AI agents changing this repo. Read this first. Where it disagrees with the code, the code wins; fix this file in the same commit.
+Working notes for AI agents changing this repo. Read this first. To publish a post, go to [Publish a blog post](#publish-a-blog-post). Where it disagrees with the code, the code wins; fix this file in the same commit.
 
 ## What this is
 
@@ -24,6 +24,77 @@ Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Hugo for t
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
 7. **Assume everything committed is public.** The repo is public, and Pages also serves most of its root, including Markdown and draft posts under `/content/`. `draft: true` hides a post from the blog; it does not keep it secret.
 8. **Never commit secrets.** The Cloudflare deploy credentials live in GitHub Actions secrets, not in the repo.
+
+## Publish a blog post
+
+The owner gives you a `.md` file and wants it live. Being asked to publish it covers committing and pushing that post to `main`; do not ask again unless a check below says to stop.
+
+**1. Read the whole file first.** Stop and ask before pushing if it contains:
+
+- passwords, API keys, tokens, private keys, session cookies or VPN files (lab credentials that are part of a writeup are fine)
+- names, emails, internal hosts or public IPs of a real client, employer or private person
+- a vulnerability with no sign that it was fixed, disclosed or cleared for publication
+- a solution to a CTF or lab machine that may still be active, since most platforms forbid that
+
+Look at the images too. Pushing makes the text and images public for good, because git history keeps them.
+
+**2. Put it in place.** `git pull --ff-only` first, then:
+
+- no images: `content/blog/posts/<slug>.md`
+- with images: `content/blog/posts/<slug>/index.md`, images beside it
+
+`<slug>` is short, lowercase and hyphenated. It is the web address, so never rename a published post. Do not overwrite an existing post unless you were asked to update it.
+
+**3. Add a header if it has none.** The build works without one, but a header gives a better page:
+
+```yaml
+---
+title: "From the post, not invented"
+date: 2026-12-30T14:00:00+08:00    # now, in Malaysia time; a future date schedules it
+categories: [Research]             # one of Research | CTF | Labs
+tags: [windows, privilege-escalation]    # 2 to 6; reuse existing tags where they fit
+summary: "One factual sentence taken from the post."
+---
+```
+
+`grep -h '^tags:' -r content/blog/posts` lists the tags in use. Keep any header values the owner already wrote.
+
+**4. Fix the format, not the writing.** The words are the owner's. Do not rewrite, shorten, add claims or change technical details. Mention typos or likely mistakes in your reply instead. Do fix these:
+
+- If the header has a `title`, delete a matching `# Title` line at the top of the text, or it shows twice.
+- Obsidian images `![[shot.png]]` become `![what it shows](shot.png)`. Copy the image in, and rename files with spaces.
+- Obsidian links `[[Other note]]` become `[text](/posts/<slug>/)` if that post exists, otherwise plain text.
+- Give code blocks a language (`bash`, `python`, `c`, `powershell`); leave raw tool output without one.
+- `{{<` and `{{%` are Hugo commands even inside code blocks. To print them, write `{{</* name */>}}` or `{{%/* name */%}}`.
+- Defang live malicious IPs and domains (`1[.]2[.]3[.]4`) and put flags inside `{{< details summary="Flag" >}}` ... `{{< /details >}}`. Tell the owner if you did either.
+
+**5. Check it.**
+
+```bash
+npm run build && npm run check
+ls dist/blog/posts/<slug>/index.html    # missing means it is a draft or dated in the future
+```
+
+Then look at the page: `npm run preview`, open `http://localhost:4000/posts/<slug>/`, and confirm that the images, code blocks and tables look right. Stop the preview afterwards.
+
+**6. Publish only that post.**
+
+```bash
+git add content/blog/posts/<slug>*    # check with git status that nothing else is staged
+git commit -m "Publish: <title>"
+git push origin main
+```
+
+**7. Confirm it is live** in a minute or two: `gh run list -L 1` shows the deploy, and `https://pwn.aimansam.my/posts/<slug>/` should return 200. Reply with the link and list anything you changed in the text.
+
+Other requests:
+
+- **Update:** edit the file, add `updated: <date>` to the header, keep `date` and the file name. Commit as `Update: <title>`.
+- **Unpublish:** set `draft: true` or delete the file, then push. Remind the owner that it stays readable in git history.
+- **Links between posts:** use `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
+- The home page's latest posts update by themselves. Change `featuredResearch` in `content/site/index.json` only when asked.
+
+Keep this simple for the owner: they want to throw in a `.md` and get a post, so do not add required fields or steps to the build. The owner's own guide is [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
 
 ## Commands
 
@@ -94,14 +165,6 @@ The latest posts on the home page come from the generated `blog-preview.json`. T
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
 
 The build creates the page from `project-pages/project.html`. Every field is explained in [docs/project-guide.md](docs/project-guide.md).
-
-### Add a blog post
-
-Drop a `.md` file in `content/blog/posts/`. The header is optional. A post with images is a folder: `<slug>/index.md` with the images beside it, referenced by file name. See [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
-
-- Keep it that simple: the owner wants to throw in a `.md` and get a post. Do not add required fields or steps.
-- Link between posts with `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
-- Match the existing posts: a scope note for lab or malware work, defanged IPs and domains, flags inside `{{< details >}}`.
 
 ### Change the blog's design
 
