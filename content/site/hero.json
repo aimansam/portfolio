@@ -5,7 +5,7 @@
     "intro": "Pentester and red teamer. CPTS and CEH.",
     "primaryAction": {
       "label": "See the work",
-      "href": "#my-work-section"
+      "href": "./projects.html"
     },
     "secondaryAction": {
       "label": "Resume",
