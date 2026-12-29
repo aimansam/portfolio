@@ -1,55 +1,39 @@
 /**
- * Local blog preview: builds the blog including drafts and scheduled posts, serves the
- * site, and rebuilds when a post changes. Usage: npm run preview  (PORT=4000 by default)
+ * Local blog preview with drafts and scheduled posts. The page reloads when a post changes.
+ * Usage: npm run preview  (PORT=4000 by default)
  */
-const http = require('http');
 const fs = require('fs');
-const path = require('path');
-const { execFileSync } = require('child_process');
+const { spawn } = require('child_process');
+const { preparePosts, POSTS_DIR } = require('./lib/posts');
+const { toolsEnv } = require('./lib/blog-tools');
+const { ROOT } = require('./lib/sites');
 
-const { BLOG_DIST } = require('./lib/sites');
+const PORT = String(Number(process.env.PORT) || 4000);
 
-const ROOT = BLOG_DIST; // the blog is served from its own root, like pwn.aimansam.my
-const PORT = Number(process.env.PORT) || 4000;
-const MIME = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-  '.gif': 'image/gif', '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.xml': 'application/xml', '.txt': 'text/plain'
-};
-
-const build = () => {
+const prepare = () => {
   try {
-    execFileSync('node', ['scripts/build-blog.js', '--drafts'], { cwd: path.join(__dirname, '..'), stdio: 'inherit' });
-      } catch {
-    console.error('Build failed; fix the error above and save again.');
+    preparePosts({ drafts: true });
+    return true;
+  } catch (error) {
+    console.error(`${error.message}\nFix it and save again.`);
+    return false;
   }
 };
 
-const resolveFile = (urlPath) => {
-  const clean = decodeURIComponent(urlPath.split('?')[0]);
-  const target = path.normalize(path.join(ROOT, clean));
-  if (!target.startsWith(ROOT)) return null;
-  if (fs.existsSync(target) && fs.statSync(target).isDirectory()) return path.join(target, 'index.html');
-  return target;
-};
+async function main() {
+  if (!prepare()) process.exit(1);
+  const hugo = spawn('hugo', ['server', '--source', 'blog-site', '--port', PORT, '--buildDrafts', '--buildFuture', '--noBuildLock', '--renderToMemory'], { cwd: ROOT, env: await toolsEnv(), stdio: 'inherit' });
+  hugo.on('exit', (code) => process.exit(code ?? 0));
+  ['SIGINT', 'SIGTERM'].forEach((signal) => process.on(signal, () => hugo.kill(signal)));
 
-build();
+  let timer;
+  fs.watch(POSTS_DIR, { recursive: true }, () => {
+    clearTimeout(timer);
+    timer = setTimeout(prepare, 300);
+  });
+}
 
-http.createServer((req, res) => {
-  let file = resolveFile(req.url);
-  if (!file || !fs.existsSync(file)) {
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(fs.readFileSync(path.join(ROOT, '404.html')));
-    return;
-  }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-  fs.createReadStream(file).pipe(res);
-}).listen(PORT, () => {
-  console.log(`\nPreview: http://localhost:${PORT}/  (drafts and scheduled posts are shown)`);
-});
-
-let timer;
-fs.watch(path.join(__dirname, '../content/blog/posts'), { recursive: true }, () => {
-  clearTimeout(timer);
-  timer = setTimeout(build, 300);
+main().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
 });

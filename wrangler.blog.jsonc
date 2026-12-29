@@ -1,5 +1,5 @@
 // Cloudflare Workers (static assets) config for the blog at pwn.aimansam.my.
-// Build command: npm run build && npm run prerender
+// Build command: npm run build
 // Deploy command: npx wrangler deploy --config wrangler.blog.jsonc
 {
   "name": "pwn-diary",

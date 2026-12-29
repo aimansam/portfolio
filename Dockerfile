@@ -5,6 +5,10 @@ WORKDIR /workspace
 COPY ./package.json ./package-lock.json ./
 RUN npm ci
 
+# Hugo and Sass for the blog, in their own layer so content edits do not download them again.
+COPY ./scripts/lib/blog-tools.js ./scripts/lib/blog-tools.js
+RUN node scripts/lib/blog-tools.js
+
 COPY ./scripts ./scripts
 COPY ./content ./content
 COPY ./js ./js

@@ -54,9 +54,9 @@ nmap -sC -sV 10.10.10.10
 > [!NOTE]
 > Callouts: NOTE, TIP, IMPORTANT, WARNING, CAUTION.
 
-::: spoiler Flag
-Hide flags and solutions behind a spoiler.
-:::
+{{< details summary="Flag" >}}
+Hide flags and solutions until the reader clicks.
+{{< /details >}}
 
 ## Takeaways
 

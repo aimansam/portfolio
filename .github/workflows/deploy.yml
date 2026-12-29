@@ -18,6 +18,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Full history: a post without a date uses the day it was first committed.
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -74,6 +77,9 @@ jobs:
       - name: Checkout
         if: env.CLOUDFLARE_API_TOKEN != ''
         uses: actions/checkout@v7
+        with:
+          # Full history: a post without a date uses the day it was first committed.
+          fetch-depth: 0
 
       - name: Setup Node
         if: env.CLOUDFLARE_API_TOKEN != ''

@@ -1,20 +1,21 @@
 /**
- * Loads blog posts from content/blog/posts.
+ * Loads blog posts from content/blog/posts and prepares them for Hugo.
  *
  * Supported layouts (mix freely):
- *   <slug>.md            Markdown with YAML front matter
- *   <slug>/index.md      Same, with images and other files beside it
- *   <slug>.json          Legacy format with the Markdown in a "body" string
+ *   <slug>.md            one Markdown file
+ *   <slug>/index.md      the same, with images and other files beside it
  *
- * Defaults are filled in so a post only needs a title, a date, and a body.
+ * The header (--- ... ---) is optional. Without one, the title comes from the first "# Heading" or the
+ * file name, and the date from when the file was first committed.
  */
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const YAML = require('yaml');
 
 const ROOT = path.join(__dirname, '../..');
 const POSTS_DIR = path.join(ROOT, 'content/blog/posts');
-const OUT_POSTS_DIR = path.join(ROOT, 'dist/blog/posts');
+const HUGO_POSTS_DIR = path.join(ROOT, 'dist/blog-src/posts');
 
 const slugify = (value) => String(value || '')
   .toLowerCase()
@@ -23,48 +24,27 @@ const slugify = (value) => String(value || '')
 
 const isRemote = (url) => /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(url);
 
-const absoluteAsset = (slug, url) => (isRemote(url) ? url : `/posts/${slug}/${url.replace(/^\.\//, '')}`);
-
-// Walks the Markdown outside fenced code blocks, applying `fn` to each line.
-const mapOutsideFences = (markdown, fn) => {
+// The Markdown without its fenced code blocks.
+const withoutCode = (markdown) => {
   let inFence = false;
-  return markdown.split('\n').map((line) => {
-    if (line.trim().startsWith('```')) {
+  return markdown.split('\n').filter((line) => {
+    if (/^\s*(```|~~~)/.test(line)) {
       inFence = !inFence;
-      return line;
+      return false;
     }
-    return inFence ? line : fn(line);
+    return !inFence;
   }).join('\n');
 };
 
-const firstImage = (markdown) => {
-  let found = null;
-  mapOutsideFences(markdown, (line) => {
-    if (!found) {
-      const match = /!\[([^\]]*)\]\(([^)\s]+)/.exec(line);
-      if (match) found = { alt: match[1], image: match[2] };
-    }
-    return line;
-  });
-  return found;
-};
+const images = (markdown) => [...withoutCode(markdown).replace(/`[^`\n]*`/g, '').matchAll(/!\[([^\]]*)\]\(<?([^)\s>]+)/g)]
+  .map((match) => ({ alt: match[1], image: match[2] }));
 
 // First real paragraph as plain text, trimmed to a sentence-ish length.
 const deriveSummary = (markdown) => {
   const paragraph = [];
-  let inFence = false;
-  for (const raw of markdown.split('\n')) {
+  for (const raw of withoutCode(markdown).split('\n')) {
     const line = raw.trim();
-    if (line.startsWith('```')) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    if (!line) {
-      if (paragraph.length) break;
-      continue;
-    }
-    if (/^(#|>|!\[|[-*]\s|\d+\.\s|\||:::)/.test(line)) {
+    if (!line || /^(#|>|!\[|[-*]\s|\d+\.\s|\||\{\{)/.test(line)) {
       if (paragraph.length) break;
       continue;
     }
@@ -81,130 +61,158 @@ const deriveSummary = (markdown) => {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[.,;:\s]+$/, '')}…`;
 };
 
-const toIso = (value, fallback) => {
-  if (value instanceof Date) return value.toISOString();
-  if (value) return String(value);
-  return fallback;
+// The same moment written in Malaysia time, so the post shows the right calendar day.
+const malaysiaTime = (value) => new Date(new Date(value).getTime() + 8 * 3600 * 1000).toISOString().replace(/\.\d+Z$/, '+08:00');
+
+// When the file was first committed, or its modified time if it has not been committed yet.
+const firstSeen = (file) => {
+  try {
+    const dates = execFileSync('git', ['log', '--follow', '--format=%aI', '--', file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n');
+    if (dates[dates.length - 1]) return malaysiaTime(dates[dates.length - 1]);
+  } catch { /* not a git checkout (the Docker build) */ }
+  return malaysiaTime(fs.statSync(file).mtime);
 };
 
-const parseFrontMatter = (source, file) => {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
-  if (!match) throw new Error(`${file}: missing front matter (--- ... ---) at the top of the file`);
-  const data = YAML.parse(match[1]) || {};
-  return { data, body: match[2].replace(/^\n+/, '') };
+// Dates without a timezone are Malaysia time.
+const toIso = (value) => {
+  const text = value instanceof Date ? value.toISOString() : String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text}T00:00:00+08:00`;
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/.test(text)) {
+    const [day, time] = text.split(/[T ]/);
+    return `${day}T${time.length === 5 ? `${time}:00` : time}+08:00`;
+  }
+  return text;
 };
 
-function readEntry(entry) {
-  const full = path.join(POSTS_DIR, entry.name);
-  if (entry.isFile() && entry.name.endsWith('.json')) {
-    return { file: full, slug: entry.name.replace(/\.json$/, ''), raw: JSON.parse(fs.readFileSync(full, 'utf8')), dir: null };
-  }
-  if (entry.isFile() && entry.name.endsWith('.md')) {
-    const { data, body } = parseFrontMatter(fs.readFileSync(full, 'utf8'), `content/blog/posts/${entry.name}`);
-    return { file: full, slug: entry.name.replace(/\.md$/, ''), raw: { ...data, body }, dir: null };
-  }
-  if (entry.isDirectory() && fs.existsSync(path.join(full, 'index.md'))) {
-    const file = path.join(full, 'index.md');
-    const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'), `content/blog/posts/${entry.name}/index.md`);
-    return { file, slug: entry.name, raw: { ...data, body }, dir: full };
-  }
-  return null;
-}
+const list = (value) => (Array.isArray(value) ? value : String(value ?? '').split(',')).map((item) => String(item).trim()).filter(Boolean);
 
-function normalize({ file, slug: fileSlug, raw }, now) {
+function readPost({ file, name, dir }) {
   const rel = path.relative(ROOT, file);
-  const slug = slugify(raw.slug || fileSlug);
-  const errors = [];
-  if (!raw.title) errors.push(`${rel}: "title" is required`);
+  const source = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  const header = /^---\n([\s\S]*?)\n---(?:\n|$)([\s\S]*)$/.exec(source);
+  if (!header && source.startsWith('---\n') && /^---\n\s*\w+:/.test(source)) throw new Error(`${rel}: the header is not closed with ---`);
+  let data = {};
+  if (header) {
+    try {
+      // The core schema leaves dates as the text that was written.
+      data = YAML.parse(header[1]) || {};
+    } catch (error) {
+      throw new Error(`${rel}: ${error.message}`);
+    }
+  }
+  let body = (header ? header[2] : source).replace(/^\n+/, '');
 
-  const date = toIso(raw.date, fs.statSync(file).mtime.toISOString());
-  const instant = new Date(date);
-  if (Number.isNaN(instant.getTime())) errors.push(`${rel}: invalid date "${date}"`);
-
-  let body = String(raw.body || '');
-  body = mapOutsideFences(body, (line) => line.replace(/(!\[[^\]]*\]\()([^)\s]+)/g, (m, open, url) => `${open}${absoluteAsset(slug, url)}`));
-
-  let cover = raw.cover;
-  if (typeof cover === 'string') cover = { image: cover };
-  if (cover && cover.image) {
-    cover = { image: absoluteAsset(slug, cover.image), alt: cover.alt || raw.title };
-  } else {
-    const first = firstImage(body);
-    cover = first ? { image: first.image, alt: first.alt || raw.title } : null;
+  if (!data.title) {
+    const heading = /^# +(.+?) *#*\n*(?:\n|$)/.exec(body);
+    if (heading) {
+      data.title = heading[1].replace(/[`*_]/g, '');
+      body = body.slice(heading[0].length).replace(/^\n+/, '');
+    } else {
+      const words = name.replace(/[-_]+/g, ' ').trim();
+      data.title = words.charAt(0).toUpperCase() + words.slice(1);
+    }
   }
 
-  const tags = [...new Set((raw.tags || []).map((tag) => slugify(tag)).filter(Boolean))];
-  const categories = (raw.categories || []).length ? raw.categories : ['Research'];
+  const slug = slugify(data.slug || name);
+  if (!slug) throw new Error(`${rel}: the file name needs at least one letter or number`);
+  const date = toIso(data.date || firstSeen(file));
+  if (Number.isNaN(new Date(date).getTime())) throw new Error(`${rel}: invalid date "${date}"`);
 
-  const draft = raw.draft === true;
-  const scheduled = !draft && instant > now;
+  // Local images must exist; for a single .md they are looked up in the posts folder.
+  const from = dir || path.dirname(file);
+  const local = images(body).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''));
+  const cover = (data.cover && typeof data.cover === 'object' ? data.cover.image : data.cover) || data.image || local[0] || '';
+  const files = [...new Set([...local, ...(cover && !isRemote(cover) ? [cover] : [])])];
+  files.forEach((image) => {
+    if (!path.resolve(from, image).startsWith(from + path.sep)) throw new Error(`${rel}: image "${image}" is outside the post's folder`);
+    if (!fs.existsSync(path.join(from, image))) throw new Error(`${rel}: image "${image}" not found next to the post`);
+  });
 
   return {
-    errors,
+    dir,
+    from,
+    files,
+    body,
+    rel,
     post: {
       slug,
-      title: raw.title,
+      title: String(data.title),
       date,
-      ...(raw.updated ? { updated: toIso(raw.updated) } : {}),
-      summary: raw.summary || deriveSummary(body),
-      tags,
-      categories,
+      ...(data.updated ? { updated: toIso(data.updated) } : {}),
+      summary: data.summary || data.description || deriveSummary(body),
+      tags: [...new Set(list(data.tags).map(slugify).filter(Boolean))],
+      categories: list(data.categories || data.category).length ? list(data.categories || data.category) : ['Research'],
       cover,
-      body,
-      draft,
-      scheduled
+      draft: data.draft === true
     }
   };
 }
 
-/**
- * @param {{ drafts?: boolean }} options  drafts: also include drafts and scheduled posts (preview)
- * @returns {object[]} posts, newest first
- */
-function loadPosts({ drafts = false, now = new Date() } = {}) {
-  const problems = [];
-  const entries = fs.readdirSync(POSTS_DIR, { withFileTypes: true })
-    .map((entry) => {
-      try {
-        return readEntry(entry);
-      } catch (error) {
-        problems.push(error.message);
-        return null;
-      }
-    })
-    .filter(Boolean);
+// Only touches files that differ, and never the posts folder itself: the preview server is watching it.
+const writeIfChanged = (file, bytes) => {
+  if (fs.existsSync(file) && fs.readFileSync(file).equals(bytes)) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, bytes);
+};
 
-  const seen = new Map();
-  const posts = [];
+const listFiles = (dir) => (fs.existsSync(dir)
+  ? fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
+  : []);
 
-  entries.forEach((entry) => {
-    const { errors, post } = normalize(entry, now);
-    problems.push(...errors);
-    if (seen.has(post.slug)) problems.push(`Duplicate slug "${post.slug}" (${seen.get(post.slug)} and ${path.relative(ROOT, entry.file)})`);
-    seen.set(post.slug, path.relative(ROOT, entry.file));
-
-    if (!drafts && (post.draft || post.scheduled)) return;
-    if (drafts && (post.draft || post.scheduled)) post.status = post.draft ? 'draft' : 'scheduled';
-    posts.push({ post, entry });
-  });
-
-  if (problems.length) {
-    console.error('Blog build failed:');
-    problems.forEach((problem) => console.error(`  - ${problem}`));
-    process.exit(1);
-  }
-
-  posts.sort((a, b) => new Date(b.post.date) - new Date(a.post.date));
-
-  // Copy files that sit next to bundle posts (images and so on) to posts/<slug>/ in the blog output.
-  posts.forEach(({ post, entry }) => {
-    if (!entry.dir) return;
-    const target = path.join(OUT_POSTS_DIR, post.slug);
-    fs.mkdirSync(target, { recursive: true });
-    fs.cpSync(entry.dir, target, { recursive: true, filter: (src) => path.basename(src) !== 'index.md' });
-  });
-
-  return posts.map(({ post }) => post);
+/** Writes one post for Hugo: dist/blog-src/posts/<slug>/index.md plus the files beside it. */
+function writeForHugo({ dir, from, files, body, post }) {
+  const target = path.join(HUGO_POSTS_DIR, post.slug);
+  const assets = dir ? listFiles(dir).filter((name) => name !== 'index.md') : files;
+  assets.forEach((name) => writeIfChanged(path.join(target, name), fs.readFileSync(path.join(from, name))));
+  const keep = new Set(['index.md', ...assets.map((name) => path.normalize(name))]);
+  listFiles(target).filter((name) => !keep.has(name)).forEach((name) => fs.rmSync(path.join(target, name)));
+  const header = {
+    title: post.title,
+    date: post.date,
+    ...(post.updated ? { lastmod: post.updated } : {}),
+    description: post.summary,
+    tags: post.tags,
+    categories: post.categories,
+    ...(post.cover ? { image: post.cover } : {}),
+    draft: post.draft
+  };
+  writeIfChanged(path.join(target, 'index.md'), Buffer.from(`---\n${YAML.stringify(header)}---\n\n${body}`));
 }
 
-module.exports = { loadPosts, slugify, deriveSummary };
+/**
+ * @param {{ drafts?: boolean }} options  drafts: also include drafts and scheduled posts (preview)
+ * @returns {object[]} posts (without their text), newest first
+ */
+function preparePosts({ drafts = false, now = new Date() } = {}) {
+  const problems = [];
+  const seen = new Map();
+  const entries = fs.readdirSync(POSTS_DIR, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(POSTS_DIR, entry.name);
+    if (entry.isFile() && entry.name.endsWith('.md')) return [{ file: full, name: entry.name.replace(/\.md$/, ''), dir: null }];
+    if (entry.isDirectory() && fs.existsSync(path.join(full, 'index.md'))) return [{ file: path.join(full, 'index.md'), name: entry.name, dir: full }];
+    return [];
+  });
+
+  const loaded = [];
+  entries.forEach((entry) => {
+    try {
+      const item = readPost(entry);
+      if (seen.has(item.post.slug)) throw new Error(`Duplicate slug "${item.post.slug}" (${seen.get(item.post.slug)} and ${item.rel})`);
+      seen.set(item.post.slug, item.rel);
+      if (drafts || (!item.post.draft && new Date(item.post.date) <= now)) loaded.push(item);
+    } catch (error) {
+      problems.push(error.message);
+    }
+  });
+  if (problems.length) throw new Error(`Blog build failed:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+
+  fs.mkdirSync(HUGO_POSTS_DIR, { recursive: true });
+  const slugs = new Set(loaded.map(({ post }) => post.slug));
+  fs.readdirSync(HUGO_POSTS_DIR).filter((name) => !slugs.has(name)).forEach((name) => fs.rmSync(path.join(HUGO_POSTS_DIR, name), { recursive: true }));
+  loaded.forEach(writeForHugo);
+  return loaded.map(({ post }) => post).sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+
+module.exports = { preparePosts, slugify, POSTS_DIR };

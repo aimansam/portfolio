@@ -9,10 +9,10 @@ One repo builds three static sites for Aiman Sam (handle `zx10r`), a penetration
 | Site | Address | Source | Output | Host |
 |---|---|---|---|---|
 | Portfolio | portfolio.aimansam.my | root `*.html`, `content/site`, `content/projects`, `js/main.js` | repo root, in place | GitHub Pages |
-| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `js/blog.js`, shell in `scripts/build-blog.js` | `dist/blog` | Cloudflare Workers static assets |
+| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `blog-site/` (Hugo, Stack theme) | `dist/blog` | Cloudflare Workers static assets |
 | Link hub | aimansam.my | `card/` | `dist/card` | Cloudflare Workers static assets |
 
-Stack: plain HTML, CSS and ES modules. No framework, bundler, TypeScript or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
+Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Hugo for the blog. No JS framework, bundler or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
 
 ## Rules
 
@@ -31,7 +31,7 @@ Stack: plain HTML, CSS and ES modules. No framework, bundler, TypeScript or unit
 npm ci
 npm run build      # all three sites; safe in the working copy
 npm run check      # after build: JSON validity, asset references, generated routes
-npm run preview    # blog only, with drafts, on :4000 (PORT=...), rebuilds on save
+npm run preview    # blog only, with drafts, on :4000 (PORT=...), reloads on save
 npm run new-post -- "Title" --category CTF    # Research | CTF | Labs
 node scripts/set-email.js new@address --dry-run    # contact email is repeated in many files
 ```
@@ -40,19 +40,19 @@ Preview the portfolio with `npm run build && python3 -m http.server 8123` from t
 
 `docker compose up -d --build` serves the portfolio, blog and link hub on 5200, 5201 and 5202. The images copy the files in, so edits need `--build`.
 
-`npm run preview` leaves drafts in `dist/blog` and `posts.json`. Run `npm run build` afterwards.
+`npm run build` downloads fixed versions of Hugo and Dart Sass into `node_modules/.cache/blog-tools` the first time (64-bit Linux; elsewhere install both). Versions and checksums are in `scripts/lib/blog-tools.js`.
 
 ## How rendering works
 
-The same render code runs twice: in the browser, and at build time under jsdom.
+The portfolio's render code runs twice: in the browser, and at build time under jsdom. The blog is static HTML from Hugo.
 
 **Portfolio.** `js/main.js` → `loadPageContent()` in `content.js` picks JSON files by URL → `applyPortfolioContent()` in `apply.js` fills elements by `id`, using HTML string builders from `markup.js`. Then the motion and UI code starts. In CI, `scripts/prerender.js` runs the same two functions and saves the HTML. The browser still fetches the JSON and renders again on the live site.
 
-**Blog.** `build-blog.js` writes an HTML shell per route and `posts.json`. `blog-render.js` turns a route into HTML with the renderer in `markdown.js`. Prerendered pages carry `data-prerendered`, so `js/blog.js` skips the fetch and only adds behaviour.
+**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes Hugo-ready copies to `dist/blog-src`. `scripts/build-blog.js` runs Hugo on `blog-site/`, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `blog/`.
 
 Consequences:
 
-- Code in `apply.js`, `content.js`, `markup.js`, `utils.js`, `blog-render.js` and `markdown.js` must run in Node. Do not touch `window` or `document` when the module loads, and avoid APIs jsdom lacks, such as `matchMedia`, unless they sit inside an event handler.
+- Code in `apply.js`, `content.js`, `markup.js` and `utils.js` must run in Node. Do not touch `window` or `document` when the module loads, and avoid APIs jsdom lacks, such as `matchMedia`, unless they sit inside an event handler.
 - JSON overrides the HTML. Text in the `.html` files is a fallback, so edit the JSON, and keep the fallback in step.
 - `apply*` functions look elements up by `id` and skip missing ones silently. Renaming an `id` breaks content without an error.
 - Escape every content value with `escapeHtml()`. It returns `''` for non-strings in `utils.js`, so convert numbers first.
@@ -65,10 +65,9 @@ Consequences:
 | `apply.js`, `markup.js` | Put content in the page; HTML string builders |
 | `utils.js` | `escapeHtml`, `resolvePortfolioUrl` (paths from the site root at any depth), active nav |
 | `ui.js` | Filters, lightbox, back-to-top, GA4 (off while `analyticsId` is empty) |
-| `motion.js` | Scroll reveal, count-up, FLIP, contents-list highlight; shared with the blog |
+| `motion.js` | Scroll reveal, count-up, FLIP |
 | `fx.js` | Portfolio effects: decoding text, code rain, custom cursor, page wipe, ticker. Loads GSAP on demand |
 | `boot.js` | Terminal intro on the home page |
-| `blog-render.js`, `markdown.js` | Blog routes and Markdown |
 
 ## Where to change things
 
@@ -81,7 +80,7 @@ Consequences:
 | Project cards and filters | `content/site/projects.json` |
 | Case studies | `content/projects/<id>.json` |
 | Gallery | `content/site/gallery.json` |
-| Header and footer links | `navigation.json`, `footer.json` (blog: `BLOG_SHELL` in `scripts/build-blog.js`) |
+| Header and footer links | `navigation.json`, `footer.json` (blog: `menus` in `blog-site/hugo.toml`) |
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
 
@@ -98,12 +97,15 @@ The build creates the page from `project-pages/project.html`. Every field is exp
 
 ### Add a blog post
 
-Use `npm run new-post`. A post is `content/blog/posts/<slug>/index.md` with its images beside it, referenced by file name. See [docs/blog-posting-guide.md](docs/blog-posting-guide.md) for front matter, callouts and spoilers.
+Drop a `.md` file in `content/blog/posts/`. The header is optional. A post with images is a folder: `<slug>/index.md` with the images beside it, referenced by file name. See [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
 
-- `title` is required, and always set `date` with an offset (`+08:00`). A future date schedules the post for the first build after it; CI also builds daily at 17:00 UTC.
+- Keep it that simple: the owner wants to throw in a `.md` and get a post. Do not add required fields or steps.
 - Link between posts with `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
-- `markdown.js` is a small custom renderer, not CommonMark. Raw HTML is escaped. Check unusual syntax in the preview.
-- Match the existing posts: a scope note for lab or malware work, defanged IPs and domains, flags inside spoilers.
+- Match the existing posts: a scope note for lab or malware work, defanged IPs and domains, flags inside `{{< details >}}`.
+
+### Change the blog's design
+
+The owner chose a ready-made theme over custom code. Prefer an option in `blog-site/hugo.toml`. If the theme has none, override a single template by copying it to the same path under `blog-site/layouts/`. Never edit `blog-site/themes/stack/`: it is an unmodified copy of Stack v4.0.4 (GPL-3.0, keep its `LICENSE`). To update it, replace the folder with a newer release.
 
 ### Add a portfolio page
 
@@ -119,7 +121,7 @@ The portfolio loads 12 stylesheets, and order matters:
 - It is also layered inside: later sections override earlier ones. Search the whole file for a selector before adding another block, and edit the last rule that applies.
 - Its selectors start with `html body` to win on specificity. Follow that rather than adding `!important`.
 - To add or remove a stylesheet, update the `<link>` list in every page, including `project-pages/project.html`, **and** `CSS_FILES` in `scripts/prerender.js`. If the links and `CSS_FILES` do not match exactly, that page silently skips the production bundle.
-- The blog loads `typography`, `utilities`, `blog`, `blog-editorial`. `typography.css` and `utilities.css` are shared, so check both sites after changing them. Only the blog has a dark theme (`html[data-theme="dark"]`).
+- These stylesheets are for the portfolio only. The blog's come from its theme.
 - Portfolio tokens are `--ed-*` in `editorial.css`; motion timings (`--ease-out`, `--dur-*`) are in `utilities.css`.
 
 Current design: warm paper background, Inter, hairline rules, one red accent, squared buttons, no drop shadows. Buttons do not move and the portrait does not animate; the owner removed both effects.
@@ -149,10 +151,10 @@ For anything visible, open the affected pages in a headless browser (Python Play
 
 - Check about 1280px and 390px wide, with no console errors and no sideways scroll.
 - Use `reduced_motion='reduce'` for stable screenshots. Then run once with motion on, waiting about 5 seconds for the home intro.
-- For the blog, serve `dist/blog` as its own root and check light and dark.
+- For the blog, serve `dist/blog` as its own root and check light and dark. The theme loads its font from Google and its image zoom from jsDelivr.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check → prerender, then publishes the portfolio to Pages. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
+`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check → prerender, then publishes the portfolio to Pages. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
 
 The Pages step copies the repo root minus an exclude list. A new top-level file or folder is published unless you add it to that list.

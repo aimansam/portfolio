@@ -1,116 +1,114 @@
 # Blog Posting Guide
 
-How to write, preview, and publish posts for `Pwn Diary`.
-
-A post is a Markdown file with a short header. Everything else (summary, cover, tags, URLs, social tags, sitemap, related posts) is generated.
+How to write, preview and publish posts for Pwn Diary (`pwn.aimansam.my`).
 
 ## Quick Path
 
-```sh
-npm run new-post -- "My Post Title" --category CTF   # Research | CTF | Labs
-# edit content/blog/posts/my-post-title/index.md
-npm run preview                                           # http://localhost:4000/
-```
+1. Put a Markdown file in `content/blog/posts/`, for example `my-post.md`.
+2. Commit and push to `main`.
 
-When it reads well, set `draft: false` in the header (or delete the line), then:
+That's all. The post goes live at `https://pwn.aimansam.my/posts/my-post/` a minute or two later.
 
 ```sh
-git add content && git commit -m "Publish: My Post Title" && git push origin main
+git add content && git commit -m "Publish: My post" && git push origin main
 ```
 
-CI builds, checks, prerenders and deploys.
+The file can be plain text with no header. These are filled in for you:
 
-## Post Layout
+| | Comes from |
+|---|---|
+| Title | the first line if it is a `# Heading`, otherwise the file name |
+| Date | the day the file was first committed |
+| Web address | the file name |
+| Summary | the first paragraph |
+| Cover image | the first image in the post, if there is one |
+| Category | Research |
 
-Each post is a folder with the Markdown and its images side by side:
+**Everything you push is public.** The repo is public, so even a draft can be read on GitHub.
 
-```text
-content/blog/posts/my-post-title/
-  index.md
-  login.png
-  dashboard.png
-```
+## Adding A Header (Optional)
 
-(`content/blog/posts/<slug>.md` also works for a post with no images, and legacy `<slug>.json` posts still build.)
-
-Reference images by file name; the build rewrites the path: `![Login page](login.png)`.
-
-## The Header
+Put this at the very top to set things yourself. Every line is optional.
 
 ```yaml
 ---
-title: "My Post Title"               # required
-date: "2026-05-11T14:30:00+08:00"    # required; a future date schedules the post
-draft: true                          # drafts are never published
-tags: [ctf, web]                     # lowercased automatically
-categories: [CTF]                    # Research | CTF | Labs; defaults to Research
-summary: "One sentence."             # optional: defaults to the first paragraph
-cover: login.png                     # optional: defaults to the first image
-updated: "2026-05-20T09:00:00+08:00" # optional: shows "Updated ..." on the post
+title: "My Post Title"
+date: 2026-12-30              # a future date schedules the post
+categories: [CTF]             # Research | CTF | Labs
+tags: [web, privilege-escalation]
+summary: "One sentence for the post list and search results."
+cover: login.png
+updated: 2027-01-05
+draft: true                   # not published until you remove this
 ---
 ```
 
-Only `title` and `date` are required. Mistakes (missing title, bad YAML, duplicate slug) stop the build with a message naming the file.
+Dates without a timezone are Malaysia time. A scheduled post goes live on the first build after its date; the site also rebuilds every day at 01:00 Malaysia time.
 
-## Drafts And Scheduling
+`npm run new-post -- "My Post Title" --category CTF` creates a draft with a header for you.
 
-- `draft: true` posts are never published.
-- A post dated in the future is hidden until that time. A daily CI run (01:00 Malaysia time) and any push rebuild the site, so it goes live on the first build after its date.
-- `npm run preview` shows drafts and scheduled posts with a "DRAFT" / "SCHEDULED" badge, and rebuilds when you save a file.
+## Images
 
-## Supported Markdown
+Use a folder instead of a single file, with the text in `index.md`:
 
-| Syntax | Result |
-|---|---|
-| `## Heading`, `### Heading`, `#### Heading` | Headings. Each gets an anchor link, and posts with 3+ headings get a table of contents |
-| `**bold**`, `*italic*`, `~~strike~~`, `` `code` `` | Inline formatting |
-| `[text](https://...)` | Links (external links open in a new tab; `javascript:` links are dropped) |
-| `- item` / `1. item`, indented 2 spaces to nest | Bullet and numbered lists |
-| `> quote` | Blockquote |
-| `\| a \| b \|` rows with a `\|---\|---\|` divider | Tables |
-| `![alt text](file.png)` | Image on its own line; click to zoom, so give it real alt text |
-| ```` ```bash ```` ... ```` ``` ```` | Code block with a copy button |
+```text
+content/blog/posts/my-post/
+  index.md
+  login.png
+```
 
-Syntax highlighting is applied for `bash` (also `sh`, `shell`, `console`), `python`, `js` (also `json`, `ts`), `php` and `sql`. A fence with no language stays plain, which is best for tool output such as nmap results. Bash highlighting colours flags, strings, variables and comments, but not numbers, so pasted output stays readable.
+Refer to an image by its file name: `![Login page](login.png)`. Give it a real description. Readers can click to zoom.
 
-### Callouts
+## Preview
 
-Start a quote with one of `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`. The rest can contain paragraphs, lists and code:
+```sh
+npm run preview        # http://localhost:4000/
+```
+
+It shows drafts and scheduled posts too, and reloads when you save.
+
+## Writing
+
+Posts use standard Markdown: headings, lists, tables, links, quotes, footnotes. Start sections with `##`; they become the table of contents.
+
+**Code**: name the language after the backticks (`bash`, `python`, `c`, `powershell`, and so on) for colours. Leave it out for raw tool output.
+
+**Callouts**: `NOTE`, `TIP`, `IMPORTANT`, `WARNING` or `CAUTION`:
 
 ```md
 > [!WARNING]
 > Only run this against systems you are authorised to test.
 ```
 
-### Spoilers
-
-Hide flags and solutions until the reader clicks:
+**Hidden text** for flags and solutions:
 
 ```md
-::: spoiler Root flag
-The flag is `HTB{example}`.
-:::
+{{< details summary="Root flag" >}}
+HTB{example}
+{{< /details >}}
 ```
 
-## What Is Generated (Never Commit)
+**Links to other posts**: `[text](/posts/the-other-post/)`.
 
-`/dist/`, `/blog/`, `/projects/`, `sitemap.xml`, `content/blog/posts.json` and `content/site/blog-preview.json` are git-ignored and rebuilt by `npm run build` (locally by `npm run preview`) and in CI. CI runs build, `npm run check`, then `npm run prerender`, so each post is published as static HTML with its own title, description, canonical URL, social image and `BlogPosting` data, and is added to `sitemap.xml`.
+Raw HTML is not shown. If a post needs to print `{{<` or `{{%` literally, write `{{</*` ... `*/>}}`, because Hugo reads those as commands even inside code blocks.
 
-The blog also has a light/dark toggle, an `/archive/` page grouped by year, and on each post: reading time, tag links, newer/older links, related posts (by shared tags), and a reading progress bar.
+## If The Build Fails
 
-## Live Verification
+The message names the file. The usual causes are an image that is not next to the post, a typo in the header, or two posts with the same name. The live blog stays as it was until the build passes.
 
-```sh
-curl -s -o /dev/null -w '%{http_code}\n' 'https://pwn.aimansam.my/posts/<slug>/'
-curl -s 'https://pwn.aimansam.my/posts/<slug>/' | grep -o '<title>[^<]*'
-```
+## Changing The Blog Itself
 
-## Quality Checklist
+The blog uses [Hugo](https://gohugo.io) with the [Stack](https://stack.cai.im) theme.
 
-- Title is clear and specific.
-- The first paragraph works as a summary (it is the meta description and the summary shown in lists) unless you set `summary`.
-- Tags and category match the topic; shared tags drive "Related posts".
-- Images have useful alt text.
-- Commands are in fenced code blocks with a language (`bash`, `python`, ...); raw tool output has none.
-- Flags and solutions are inside spoilers.
-- The post ends with lessons learned or a clear takeaway.
+- Menu, sidebar text, links and widgets: `blog-site/hugo.toml`
+- About page: `blog-site/content/about.md`
+- Photo: the `avatar.webp` entry in `blog-site/hugo.toml`
+
+Do not edit `blog-site/themes/stack/`; updating the theme would overwrite it.
+
+## Checklist
+
+- The title is clear and the first paragraph works as a summary.
+- Images load and have useful descriptions.
+- Flags and solutions are hidden; IPs and domains in malware posts are defanged.
+- Nothing private is visible in screenshots.
