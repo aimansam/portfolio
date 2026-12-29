@@ -116,27 +116,6 @@ collections:
                   - { label: Image Alt, name: alt, widget: string }
                   - { label: CSS Class, name: className, widget: string }
 
-      - label: Stats
-        name: homepage_stats
-        file: content/site/stats.json
-        format: json
-        editor:
-          preview: false
-        fields:
-          - label: Stats Section
-            name: stats
-            widget: object
-            fields:
-              - { label: Heading, name: heading, widget: string }
-              - label: Stat Items
-                name: items
-                widget: list
-                fields:
-                  - { label: Step, name: step, widget: string }
-                  - { label: Value, name: value, widget: string }
-                  - { label: Label, name: label, widget: string }
-                  - { label: Note, name: note, widget: text }
-
       - label: About
         name: about_section
         file: content/site/about.json
@@ -159,14 +138,6 @@ collections:
                 name: points
                 widget: list
                 field: { label: Point, name: point, widget: text }
-
-      - label: Skills
-        name: skills_section
-        file: content/site/skills.json
-        format: json
-        editor:
-          preview: false
-        fields:
           - label: Skills Section
             name: skills
             widget: object
@@ -183,12 +154,25 @@ collections:
                 widget: list
                 fields:
                   - { label: Page Id, name: id, widget: string }
-                  - label: Items
-                    name: items
+                  - label: Skills
+                    name: skills
                     widget: list
                     fields:
-                      - { label: Label, name: label, widget: string }
+                      - { label: Name, name: name, widget: string }
                       - { label: Lucide Icon, name: icon, widget: string }
+          - label: Stats Section
+            name: stats
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - label: Stat Items
+                name: items
+                widget: list
+                fields:
+                  - { label: Step, name: step, widget: string }
+                  - { label: Value, name: value, widget: string }
+                  - { label: Label, name: label, widget: string }
+                  - { label: Note, name: note, widget: text }
 
       - label: Certificates
         name: certificates_section
@@ -242,35 +226,6 @@ collections:
                   - { label: Title, name: title, widget: string }
                   - { label: Description, name: description, widget: text }
                   - { label: Project Link, name: href, widget: string }
-
-      - label: Blog Preview
-        name: blog_preview_section
-        file: content/site/blog-preview.json
-        format: json
-        editor:
-          preview: false
-        fields:
-          - label: Blog Preview Section
-            name: blogPreview
-            widget: object
-            fields:
-              - { label: Heading, name: heading, widget: string }
-              - { label: Intro, name: intro, widget: text }
-              - { label: View All Button Label, name: viewAllLabel, widget: string }
-              - { label: View All Link, name: viewAllHref, widget: string }
-              - label: Preview Cards
-                name: items
-                widget: list
-                fields:
-                  - { label: Accent Card, name: accent, widget: boolean, default: false }
-                  - label: Tags
-                    name: tags
-                    widget: list
-                    field: { label: Tag, name: tag, widget: string }
-                  - { label: Title, name: title, widget: string }
-                  - { label: Description, name: description, widget: text }
-                  - { label: Date Label, name: date, widget: string }
-                  - { label: Link, name: url, widget: string }
 
       - label: Footer
         name: site_footer

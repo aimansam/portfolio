@@ -1,154 +1,151 @@
 # Project Guide
 
-This guide explains how to add and maintain portfolio projects.
+How to add and maintain the projects on the portfolio.
 
-Project cards are powered by `content/site/projects.json`. Detailed project pages live in `project-pages/`. Project images live in `assets/images/`.
+A project has two parts:
 
-## Add A Project Card
+| Part | File | Shows up on |
+|---|---|---|
+| Card | an entry in `content/site/projects.json` | the Projects page, and the home page if you feature it |
+| Case study | `content/projects/<id>.json` | its own page at `/projects/<id>/` |
 
-Open `content/site/projects.json` and add a new object inside `projects.items`.
+You only write JSON. `npm run build` creates each case-study page from `project-pages/project.html`, so there is no HTML to copy. The page and its sitemap entry follow from the JSON file name.
 
-Example:
+## Quick Path
+
+1. Pick an `id`: lowercase words with hyphens, such as `my-security-lab`. It becomes the web address.
+2. Put the images in `assets/images/projects/my-security-lab/`.
+3. Create `content/projects/my-security-lab.json` (the case study).
+4. Add a card to `content/site/projects.json`.
+5. Build, preview, commit and push.
+
+## The Case Study
+
+`content/projects/my-security-lab.json`:
 
 ```json
 {
-  "category": "infrastructure",
-  "image": "./assets/images/my-project.png",
-  "tags": ["Infrastructure", "Security"],
-  "title": "My New Security Lab",
-  "description": "A short description of what the project does, what tools were used, and what security skill it demonstrates.",
-  "href": "./project-pages/my-new-security-lab.html"
+  "title": "My Security Lab",
+  "category": "Infrastructure / Security",
+  "focus": ["Network Segmentation", "Detection"],
+  "facts": [
+    { "label": "Platform", "value": "Proxmox VE" },
+    { "label": "Scope", "value": "Authorized lab only" }
+  ],
+  "githubUrl": "https://github.com/aimansam/my-security-lab",
+  "description": "One or two sentences. Also used as the search and social description.",
+  "headerImage": "../assets/images/projects/my-security-lab/cover.webp",
+  "headerImageSize": [1200, 742],
+  "sections": [
+    {
+      "title": "What I Built",
+      "content": ["First paragraph.", "Second paragraph."]
+    },
+    {
+      "title": "Architecture",
+      "content": ["How the parts fit together."],
+      "figure": {
+        "image": "../assets/images/projects/my-security-lab/architecture.svg",
+        "alt": "What the diagram shows, for people who cannot see it.",
+        "caption": "A short caption.",
+        "width": 1000,
+        "height": 520
+      },
+      "bullets": ["A key detail.", "Another one."]
+    }
+  ],
+  "gallery": []
 }
 ```
 
-Field notes:
+- `category`: free text above the title. It is not the filter category on the card.
+- `focus`: short tags under the description.
+- `facts`: label and value pairs in the sidebar.
+- `githubUrl`: optional. Adds a "View source on GitHub" button.
+- `headerImageSize`: the image's real width and height, so the page does not jump while it loads.
+- `sections`: `figure` and `bullets` are optional. Text is plain text; Markdown and HTML are not rendered.
+- `gallery`: optional extra images, each `{ "image": "...", "caption": "...", "width": "half" }`. Leave out `width` for full width. The section is hidden when there are no images besides the header.
 
-- `category`: Controls which filter button shows the project.
-- `image`: Path to the card image from the site root.
-- `tags`: Short labels displayed on the project card.
-- `title`: Project card title.
-- `description`: Short project summary. Keep it specific and outcome-focused.
-- `href`: Link to the detailed project page.
+`content/projects/oxblood-drill.json` is a complete example.
 
-## Add A Category
+## The Card
 
-Categories must be listed in `projects.filters` before they can be used by project items.
-
-Example:
-
-```json
-{ "id": "web", "label": "Web" }
-```
-
-Then use the same `id` in the project card:
+Add an object to `projects.items` in `content/site/projects.json`. Cards appear in the order they are listed.
 
 ```json
-"category": "web"
+{
+  "id": "my-security-lab",
+  "category": "infrastructure",
+  "image": "./assets/images/projects/my-security-lab/cover.webp",
+  "tags": ["Infrastructure", "Security"],
+  "title": "My Security Lab",
+  "summary": "One short line for the card.",
+  "tools": ["Proxmox", "Docker"],
+  "githubUrl": "https://github.com/aimansam/my-security-lab",
+  "description": "A longer description, shown only when there is no summary.",
+  "href": "./projects/my-security-lab/"
+}
 ```
 
-Current categories:
+- `id`: the same as the case-study file name.
+- `category`: must match the `id` of a filter (see below), or the card only shows under "All".
+- `tags`: required, even if it is an empty list. The home page shows the first two.
+- `tools`: optional. Known names get their own icon; others get a generic one. The names are in `projectToolIconMap` in `js/modules/markup.js`.
+- `href`: the case-study page, or a full `https://` address to send visitors to another site.
 
-- `infrastructure`
-- `hardware`
-- `wireless`
+Asset paths start with `./assets/` here and `../assets/` in the case study.
 
-Useful future categories:
+### Filters
 
-- `web`
-- `active-directory`
-- `ctf`
-- `automation`
+The filter buttons come from `projects.filters` in the same file. Current ids: `infrastructure`, `hardware`, `wireless`, `web`, `defensive`, `research` (plus `all`). To add one:
 
-## Add Project Images
-
-Put project images in `assets/images/`.
-
-Recommended naming:
-
-```text
-assets/images/my-new-security-lab-cover.png
-assets/images/my-new-security-lab-diagram.png
-assets/images/my-new-security-lab-dashboard.png
+```json
+{ "id": "active-directory", "label": "Active Directory" }
 ```
 
-Use compressed images where possible. Prefer `.webp` for screenshots and large visual assets when quality is acceptable.
+### Feature It On The Home Page
 
-## Add A Detail Page
+Add the `id` to `featuredProjects.ids` in `content/site/index.json`. The home page shows them in that order. The `featured` field on existing cards has no effect.
 
-Copy the existing template:
+## Images
+
+- Use WebP for photos and screenshots, and SVG for diagrams.
+- Covers are 1200 x 742 on the newer projects.
+- `scripts/diagrams/make_diagrams.py` generates the existing diagrams and `scripts/covers/make_covers.py` the title-card covers, if you want a matching style.
+
+## Preview
 
 ```sh
-cp project-pages/project-template.html project-pages/my-new-security-lab.html
+npm run build && npm run check
+python3 -m http.server 8123
 ```
 
-Edit the copied page:
+Open `http://localhost:8123/projects.html` and `http://localhost:8123/projects/my-security-lab/`.
 
-1. Update the `<title>` and meta description.
-2. Update the navbar title/contact details if needed.
-3. Replace the project title and intro text.
-4. Replace the header image.
-5. Add project background, goals, tools, architecture, and outcomes.
-6. Replace gallery images and captions.
-7. Remove leftover placeholder comments or template text.
-
-## Suggested Project Page Structure
-
-Use this structure for security projects:
-
-1. **Overview**: What the project is and why it exists.
-2. **Goal**: What skill, workflow, or environment it demonstrates.
-3. **Stack / Tools**: Tools, platforms, hardware, and services used.
-4. **Architecture**: Network, components, or flow diagram.
-5. **Implementation**: Key build steps or design decisions.
-6. **Security Value**: What the project proves or practices.
-7. **Lessons Learned**: What you would repeat or improve.
-8. **Related Links**: Blog posts, GitHub repos, reports, or demos.
-
-## Preview Locally
-
-Build and serve the site with Docker:
-
-```sh
-docker compose up -d --build
-```
-
-Open the portfolio:
-
-```text
-http://localhost:5200/
-```
-
-Open a project page:
-
-```text
-http://localhost:5200/project-pages/my-new-security-lab.html
-```
+`npm run check` fails if an image is missing or the JSON is not valid.
 
 ## Publish
 
-After reviewing locally:
-
 ```sh
-git add content/site/projects.json project-pages/my-new-security-lab.html assets/images/my-new-security-lab-*.png
-git commit -m "Add my new security lab project"
+git add content/projects/my-security-lab.json content/site/projects.json assets/images/projects/my-security-lab
+git commit -m "Add My Security Lab project"
 git push origin main
 ```
 
+If you featured it, add `content/site/index.json` too. Do not commit the `projects/` folder; it is generated. The site updates a minute or two after the push.
+
+## Suggested Structure
+
+1. **What I built**: what it is and why it exists.
+2. **Architecture**: components and how they connect, ideally with a diagram.
+3. **How it works**: key build steps or design decisions.
+4. **Security value**: what it proves or practices.
+5. **Lessons learned**: what you would repeat or change.
+
 ## Quality Checklist
 
-- Project card image loads correctly.
-- Project filter works for the selected category.
-- Project title and description are specific.
-- Detail page has no template placeholder text.
-- Images have useful captions.
-- Page works on mobile width.
-- Related blog posts or GitHub links are included when available.
-- Local Docker preview works before pushing.
-
-## Recommended Improvements
-
-- Replace `project-template.html` placeholder branding with your portfolio branding.
-- Add a cleaner reusable project page layout for security projects.
-- Add optional fields in `projects.json`, such as `featured`, `links`, and `status`.
-- Add related blog links from project pages to writeups or methodology notes.
-- Add more project categories for web, Active Directory, CTF, and automation work.
+- The title, summary and description are specific.
+- The card shows under the right filter, and its link opens the case study.
+- Images load and have useful alt text or captions.
+- The page works at phone width.
+- Nothing private is visible in screenshots: addresses, keys, client names.

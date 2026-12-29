@@ -97,7 +97,7 @@ The latest posts on the home page come from the generated `blog-preview.json`. T
 3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`.
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
 
-The build creates the page from `project-pages/project.html`.
+The build creates the page from `project-pages/project.html`. Every field is explained in [docs/project-guide.md](docs/project-guide.md).
 
 ### Add a blog post
 
@@ -164,6 +164,4 @@ The Pages step copies the repo root minus an exclude list. A new top-level file 
 
 Checked 2026-12-30. Delete each line once it is fixed.
 
-- `docs/project-guide.md` is out of date: it describes copying a `project-template.html` that no longer exists. Use the steps above.
-- `README.md` and `admin/config.yml` list `content/site/skills.json` and `stats.json`, which do not exist. That data is in `about.json`.
-- The "Live Verification" commands in `docs/blog-posting-guide.md` use the old `/blog/` address.
+- `admin/config.yml` does not cover every JSON field, so some can only be edited in the files: hero `tagline` and `availability`; project card `id`, `summary`, `tools` and `githubUrl`; certificate `image`. The gallery, `index.json` and case studies have no CMS entry at all.
