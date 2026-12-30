@@ -7,8 +7,8 @@ lang: en
 timezone: Asia/Kuala_Lumpur
 
 title: Pwn Diary
-tagline: Writeups, lab notes and malware analysis by zx10r.
-description: Writeups, lab notes and malware analysis by zx10r.
+tagline: Research writeups and malware analysis.
+description: Research writeups and malware analysis.
 avatar: /assets/img/avatar.webp # copied from assets/images/me by scripts/lib/posts.js
 
 github:
