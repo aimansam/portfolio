@@ -35,7 +35,7 @@ jobs:
       - name: Install build dependencies
         run: npm ci
 
-      - name: Build blog, homepage SEO, and sitemap
+      - name: Build all three sites
         env:
           FETCH_BADGES: '1'
         run: npm run build
@@ -43,20 +43,10 @@ jobs:
       - name: Check site integrity
         run: npm run check
 
-      - name: Prerender pages
-        run: npm run prerender
-
-      - name: Organize Files
-        run: |
-          mkdir staging
-          # 1. Copy root portfolio files (excluding source/git folders)
-          # This assumes your main portfolio is at the root
-          rsync -av --exclude='scripts' --exclude='docs' --exclude='node_modules' --exclude='Dockerfile' --exclude='docker-compose.yml' --exclude='worker-configuration.d.ts' --exclude='public' --exclude='.git*' --exclude='staging' --exclude='dist' --exclude='card' --exclude='blog-site' --exclude='nginx-static.conf' --exclude='wrangler.*.jsonc' ./ staging/
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./staging
+          path: ./dist/portfolio
 
   deploy:
     environment:
@@ -106,7 +96,6 @@ jobs:
           npm ci
           npm run build
           npm run check
-          npm run prerender
 
       - name: Deploy blog (pwn.aimansam.my)
         if: env.CLOUDFLARE_API_TOKEN != ''

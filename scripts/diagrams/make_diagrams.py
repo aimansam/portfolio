@@ -8,7 +8,7 @@ asked for less motion (and any viewer that ignores CSS animation) see the finish
 """
 import html
 
-INK = '#141414'; SOFT = '#f7f7f7'; MUTED = '#5c5c5c'; ACCENT = '#d9291c'
+INK = '#141414'; SOFT = '#f7f7f7'; MUTED = '#5c5c5c'; ACCENT = '#e10600'
 FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"
 
 STYLE = f'''<style>

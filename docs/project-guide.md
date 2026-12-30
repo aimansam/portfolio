@@ -9,7 +9,7 @@ A project has two parts:
 | Card | an entry in `content/site/projects.json` | the Projects page, and the home page if you feature it |
 | Case study | `content/projects/<id>.json` | its own page at `/projects/<id>/` |
 
-You only write JSON. `npm run build` creates each case-study page from `project-pages/project.html`, so there is no HTML to copy. The page and its sitemap entry follow from the JSON file name.
+You only write JSON. `npm run build` creates each case-study page, so there is no HTML to copy. The page and its sitemap entry follow from the JSON file name.
 
 ## Quick Path
 
@@ -82,15 +82,16 @@ Add an object to `projects.items` in `content/site/projects.json`. Cards appear 
   "summary": "One short line for the card.",
   "tools": ["Proxmox", "Docker"],
   "githubUrl": "https://github.com/aimansam/my-security-lab",
-  "description": "A longer description, shown only when there is no summary.",
   "href": "./projects/my-security-lab/"
 }
 ```
 
 - `id`: the same as the case-study file name.
-- `category`: must match the `id` of a filter (see below), or the card only shows under "All".
-- `tags`: required, even if it is an empty list. The home page shows the first two.
-- `tools`: optional. Known names get their own icon; others get a generic one. The names are in `projectToolIconMap` in `js/modules/markup.js`.
+- `category`: must match the `id` of a filter (see below), or the card only shows under "All". A filter with no cards is not shown.
+- `summary`: required. It is the text on the card.
+- `tags`: required, even if it is an empty list. Shown above the title on the Projects page.
+- `tools`: required, even if it is an empty list. Shown as labels at the bottom of the card.
+- `imageBackground`: optional colour, such as `"#080c12"`. Use it for a logo or any image that must not be cropped; the colour fills the space around it.
 - `href`: the case-study page, or a full `https://` address to send visitors to another site.
 
 Asset paths start with `./assets/` here and `../assets/` in the case study.
@@ -117,10 +118,10 @@ Add the `id` to `featuredProjects.ids` in `content/site/index.json`. The home pa
 
 ```sh
 npm run build && npm run check
-python3 -m http.server 8123
+python3 -m http.server 8123 -d dist/portfolio
 ```
 
-Open `http://localhost:8123/projects.html` and `http://localhost:8123/projects/my-security-lab/`.
+Open `http://localhost:8123/projects.html` and `http://localhost:8123/projects/my-security-lab/`. While you are still writing, `npm run dev` shows changes as you save, on port 4321.
 
 `npm run check` fails if an image is missing or the JSON is not valid.
 
@@ -132,7 +133,7 @@ git commit -m "Add My Security Lab project"
 git push origin main
 ```
 
-If you featured it, add `content/site/index.json` too. Do not commit the `projects/` folder; it is generated. The site updates a minute or two after the push.
+If you featured it, add `content/site/index.json` too. The site updates a minute or two after the push.
 
 ## Suggested Structure
 

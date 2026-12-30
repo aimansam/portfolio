@@ -11,7 +11,7 @@ Live at **[portfolio.aimansam.my](https://portfolio.aimansam.my)**, with the blo
 
 ## What It Is
 
-The source for three small sites that share one repo, one set of content and one look: a link hub, a portfolio and a blog. Everything is driven by JSON and Markdown files that you edit directly.
+The source for three small sites that share one repo and one set of content: a link hub, a portfolio and a blog. Everything is driven by JSON and Markdown files that you edit directly.
 
 **Built for:** security professionals who want a portfolio that looks credible and is easy to maintain: edit a file, push, and the sites update.
 
@@ -34,13 +34,12 @@ Old `portfolio.aimansam.my/blog/...` addresses redirect to the blog.
 ## Architecture
 
 ```
-content/ (JSON + Markdown)  ──►  npm run build  ──►  portfolio pages      ──► GitHub Pages
-                                                 ├─►  dist/blog (blog)     ──► Cloudflare (Workers static assets)
-                                                 └─►  dist/card (link hub) ──► Cloudflare (Workers static assets)
-                                 npm run prerender  renders the JSON-driven pages to static HTML
+content/ (JSON + Markdown)  ──►  npm run build  ─┬─►  dist/portfolio (Astro) ──► GitHub Pages
+                                                 ├─►  dist/blog (Jekyll)     ──► Cloudflare (Workers static assets)
+                                                 └─►  dist/card (link hub)   ──► Cloudflare (Workers static assets)
 ```
 
-- **One build, three outputs.** `npm run build` writes the portfolio pages in place, the blog to `dist/blog` and the link hub to `dist/card`. The three addresses live in `content/site/sites.json`.
+- **One build, three outputs.** `npm run build` writes each site to its own folder in `dist/`. The three addresses live in `content/site/sites.json`.
 - **Deploys.** Pushing to `main` runs `.github/workflows/deploy.yml`: the portfolio goes to GitHub Pages, and the blog and link hub are deployed to Cloudflare with `wrangler` (`wrangler.blog.jsonc`, `wrangler.card.jsonc`). A daily run also publishes posts scheduled for a future date.
 - **Self-hosting.** The `Dockerfile` has one nginx target per site (`portfolio`, `blog`, `card`), and `docker-compose.yml` runs all three.
 
@@ -73,14 +72,13 @@ content/
 ├── site/                    # Site-wide config
 │   ├── about.json           # About page: text, skills and stats (TryHackMe, HTB, etc.)
 │   ├── certificates.json    # Certifications list
-│   ├── footer.json          # Footer content
+│   ├── footer.json          # Availability line in the footer
 │   ├── gallery.json         # Gallery images
-│   ├── hero.json            # Hero section
+│   ├── hero.json            # Hero section, badges and social links
 │   ├── index.json           # Homepage: proof strip, featured research and projects, contact
-│   ├── navigation.json      # Navigation links
+│   ├── navigation.json      # Menu and footer links
 │   ├── projects.json        # Projects section config
 │   ├── seo.json             # SEO meta tags (title, description, OG)
-│   ├── site.json            # Site tag (page-title suffix) and analytics ID
 │   └── sites.json           # The three site addresses and analytics tokens
 ├── blog/
 │   └── posts/               # One folder per post: <slug>/index.md + its images
@@ -110,37 +108,35 @@ See [docs/blog-posting-guide.md](docs/blog-posting-guide.md) for images, headers
 ## Build Pipeline
 
 ```bash
-npm run build
-# Runs in sequence:
-#   1. node scripts/build-blog.js          — build the blog with Jekyll into dist/blog (+ redirect pages in blog/)
-#   2. node scripts/update-blog-preview.js — update blog-preview.json
-#   3. node scripts/build-projects.js      — write projects/<id>/index.html per project
-#   4. node scripts/inject-seo.js          — inject SEO meta + JSON-LD into index.html
-#   5. node scripts/build-sitemap.js       — write the portfolio's sitemap.xml
-#   6. node scripts/build-card.js          — build the aimansam.my link hub into dist/card
-#
-npm run check      # static integrity check: JSON, asset references, generated routes
+npm ci
+npm run build    # all three sites, into dist/
+npm run check    # JSON, missing images and pages, broken local links
 ```
 
-`npm run prerender` (used by the Dockerfile and CI, **not** part of `build`) renders the JSON-driven pages and project pages (`/projects/<id>/`) into static HTML with jsdom, with per-page titles, canonical and social meta. It rewrites those files in place, so don't run it on your working copy.
+`npm run build` runs these in order:
 
-`dist/`, `blog/` (redirect pages), `projects/`, `sitemap.xml`, `content/blog/posts.json` and `content/site/blog-preview.json` are generated and git-ignored; never edit them by hand.
+1. `scripts/build-blog.js`: the blog, with Jekyll, and redirect pages for old `/blog/...` addresses
+2. `scripts/update-blog-preview.js`: the latest posts for the home page
+3. `npm run build:portfolio`: the portfolio, with Astro
+4. `scripts/build-sitemap.js`: the portfolio's sitemap
+5. `scripts/build-card.js`: the link hub
 
-The blog step needs Ruby 3.2 or newer with Bundler, or Docker; without Ruby, the script runs Jekyll in Docker by itself.
+`dist/`, `portfolio-site/public/blog/`, `content/blog/posts.json` and `content/site/blog-preview.json` are generated and git-ignored; never edit them by hand.
 
-The `Dockerfile` runs `npm run build` in a build stage with Node and Ruby, then copies the output into nginx. GitHub Actions runs the same command before publishing to Pages, so there is a single build path.
+The blog step needs Ruby 3.2 or newer with Bundler, or Docker; without Ruby, the script runs Jekyll in Docker by itself. The rest needs Node 22.22 or newer.
+
+GitHub Actions and the `Dockerfile` run the same commands, so there is a single build path.
 
 ---
 
-## Motion
+## Portfolio Design
 
-Animations share one set of timings and easings (`--ease-out`, `--dur-*`, `--stagger` in `css/utilities.css`) and everything is off for `prefers-reduced-motion`.
+[Astro](https://astro.build) turns React components, [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) into plain HTML, with only a few KB of JavaScript for the menu, filters, image viewer and theme switch.
 
-- **Scroll reveal, count-up, FLIP filtering:** `js/modules/motion.js`. Elements already on screen are never hidden, and content is visible without JS.
-- **Portfolio effects (decoding text, code rain, cursor, page wipe, skills ticker):** `js/modules/fx.js`, with GSAP loaded on demand from `assets/vendor/gsap`. The home page's terminal intro is `js/modules/boot.js`.
-- **Page transitions:** `@view-transition` in `utilities.css` (Chrome, Edge, Safari; other browsers change page instantly). The nav and brand stay still.
-- **Loader:** shown on a visitor's first page of a session only (`sessionStorage`, read in each page's `<head>`).
-- **Adding a reveal:** add a selector to `REVEAL_GROUPS` in `js/main.js`.
+- **Light and dark:** follows the visitor's device, with a switch in the header. The colours are in `portfolio-site/src/styles/global.css`.
+- **Motion:** text and cards slide in on scroll, and the home page has a short terminal intro once per visit. All of it is off for `prefers-reduced-motion`, and pages are complete without JavaScript.
+
+---
 
 ## Deployment
 
@@ -160,16 +156,9 @@ docker compose up -d
 ## Local Development
 
 ```bash
-# Edit content JSON files in content/
-# Rebuild after changes
-npm run build
-
-# Or just rebuild blog posts
-node scripts/build-blog.js
-
-# View the site
-docker compose up -d
-# → http://localhost:5200
+npm run build      # once, so the latest posts exist
+npm run dev        # portfolio on http://localhost:4321, reloads on save
+npm run preview    # blog on http://localhost:4000, with drafts
 ```
 
 ---
@@ -178,32 +167,19 @@ docker compose up -d
 
 ```
 portfolio/
-├── index.html, about.html, projects.html, gallery.html, 404.html   # Portfolio pages
-├── project-pages/project.html  # Case-study template (copied to projects/<id>/)
-├── card/                       # Link hub source (aimansam.my)
+├── portfolio-site/             # Portfolio (Astro)
+│   ├── src/pages/              # One file per page
+│   ├── src/components/         # Page contents and shared pieces
+│   ├── src/styles/             # Theme colours and motion
+│   └── public/                 # CNAME, robots.txt, link to assets/
 ├── blog-site/                  # Blog: Jekyll config, Chirpy theme version, About page, redirects
+├── card/                       # Link hub (aimansam.my)
 ├── content/
-│   ├── site/                   # Portfolio, navigation, SEO, sites.json (the three addresses)
+│   ├── site/                   # Portfolio text, navigation, SEO, sites.json (the three addresses)
 │   ├── projects/               # One JSON per case study
-│   └── blog/posts/<slug>/      # index.md + images for each post
-├── css/
-│   ├── layout/                 # Page styles, loaded in order
-│   ├── tokens.css              # Colour and focus-ring tokens
-│   ├── typography.css, utilities.css
-│   ├── flat.css                # The flat look, header, home sections (portfolio)
-│   └── editorial.css           # The editorial layer on top of flat.css; delete it to get the flat look back
-├── js/
-│   ├── main.js                 # Portfolio entry point
-│   └── modules/                # utils, markup, apply, content, ui, motion, fx, boot
+│   └── blog/posts/             # One Markdown file or folder per post
 ├── assets/                     # Icons, images (WebP, SVG diagrams), resume
-├── scripts/
-│   ├── build-blog.js           # Blog site (dist/blog) and redirect pages
-│   ├── build-card.js           # Link hub (dist/card)
-│   ├── build-projects.js, build-sitemap.js, inject-seo.js, update-blog-preview.js
-│   ├── prerender.js, check-site.js, preview.js, new-post.js
-│   ├── set-email.js            # Switch the contact email everywhere
-│   ├── covers/make_covers.py   # One-off: project cover cards
-│   └── lib/                    # posts, sites, analytics helpers
+├── scripts/                    # Build steps, site check, blog preview, set-email, cover and diagram makers
 ├── wrangler.blog.jsonc, wrangler.card.jsonc   # Cloudflare deploy config
 ├── Dockerfile, docker-compose.yml, nginx.conf, nginx-static.conf
 └── .github/workflows/deploy.yml
@@ -220,7 +196,7 @@ portfolio/
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The blog's theme is [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) by Cotes Chung, also under MIT.
+MIT — see [LICENSE](LICENSE). The portfolio's design is based on [shadcn-portfolio](https://github.com/techwithanirudh/shadcn-portfolio) (MIT, [licence](portfolio-site/LICENSE-shadcn-portfolio)). The blog's theme is [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) by Cotes Chung, also under MIT.
 
 ---
 

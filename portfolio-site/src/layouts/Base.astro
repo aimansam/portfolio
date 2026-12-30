@@ -1,7 +1,7 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
 import '@/styles/global.css';
-import { SEO } from '@/lib/content';
+import { ANALYTICS_TOKEN, SEO } from '@/lib/content';
 
 interface Props {
   title?: string;
@@ -63,6 +63,7 @@ const structuredData = {
       } catch (e) {}
       if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
     </script>
+    {ANALYTICS_TOKEN && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: ANALYTICS_TOKEN })} />}
     <slot name="head" />
   </head>
   <body class="min-h-dvh font-sans antialiased">

@@ -1,76 +1,73 @@
 /**
- * Static integrity check for CI: content JSON parses, every local asset a page,
- * stylesheet or content file references exists, and generated routes are present.
- * Run `npm run check` after `npm run build`.
+ * Integrity check for CI. Run `npm run check` after `npm run build`. It fails when content JSON does not
+ * parse, content names an image that does not exist, a page is missing, or a page of the portfolio or
+ * link hub links to a local file that was not built.
  */
 const fs = require('fs');
 const path = require('path');
+const { ROOT, PORTFOLIO, PORTFOLIO_DIST, CARD, CARD_DIST, BLOG_DIST } = require('./lib/sites');
 
-const ROOT = path.join(__dirname, '..');
-const SKIP_DIRS = new Set(['node_modules', '.git', 'docs', 'scripts', 'dist', 'blog-site']);
 const problems = [];
-
-const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  if (SKIP_DIRS.has(entry.name)) return [];
-  const full = path.join(dir, entry.name);
-  return entry.isDirectory() ? walk(full) : [full];
-});
-
-const files = walk(ROOT);
 const rel = (file) => path.relative(ROOT, file).split(path.sep).join('/');
-const exists = (file) => fs.existsSync(file);
+const filesIn = (dir, extension) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }) : [])
+  .filter((name) => name.endsWith(extension))
+  .map((name) => path.join(dir, name));
 
-// 1. JSON validity
-files.filter((f) => f.endsWith('.json') && rel(f).startsWith('content/')).forEach((file) => {
+// 1. Content: valid JSON, and every asset it names exists.
+const content = filesIn(path.join(ROOT, 'content'), '.json');
+content.forEach((file) => {
+  const source = fs.readFileSync(file, 'utf8');
   try {
-    JSON.parse(fs.readFileSync(file, 'utf8'));
+    JSON.parse(source);
   } catch (error) {
     problems.push(`${rel(file)}: invalid JSON (${error.message})`);
   }
-});
-
-// 2. Referenced local assets
-const ASSET_REF = /["'(]((?:\.{0,2}\/)?assets\/[^"'()?#\s]+)/g;
-files.filter((f) => /\.(html|json|css)$/.test(f)).forEach((file) => {
-  const source = fs.readFileSync(file, 'utf8');
-  const isContent = rel(file).startsWith('content/');
-  for (const match of source.matchAll(ASSET_REF)) {
-    const ref = match[1];
-    const stripped = ref.replace(/^(?:\.{1,2}\/)+/, '').replace(/^\//, '');
-    // Content JSON is resolved from the site root; pages and CSS from their own folder.
-    const candidates = isContent || ref.startsWith('/')
-      ? [path.join(ROOT, stripped)]
-      : [path.resolve(path.dirname(file), ref), path.join(ROOT, stripped)];
-    if (!candidates.some(exists)) problems.push(`${rel(file)}: missing asset ${ref}`);
+  for (const [, asset] of source.matchAll(/"(?:\.{0,2}\/)?(assets\/[^"?#]+)"/g)) {
+    if (!fs.existsSync(path.join(ROOT, asset))) problems.push(`${rel(file)}: missing asset ${asset}`);
   }
 });
 
-// 3. Generated routes
-const projectIds = fs.readdirSync(path.join(ROOT, 'content/projects'))
-  .filter((name) => name.endsWith('.json'))
-  .map((name) => name.replace(/\.json$/, ''));
-projectIds.forEach((id) => {
-  if (!exists(path.join(ROOT, 'projects', id, 'index.html'))) problems.push(`projects/${id}/index.html missing (run npm run build)`);
+// 2. Every page that should have been built.
+const expect = (dir, names) => names.forEach((name) => {
+  if (!fs.existsSync(path.join(dir, name))) problems.push(`${rel(path.join(dir, name))} missing (run npm run build)`);
 });
-const { posts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/blog/posts.json'), 'utf8'));
-posts.forEach((post) => {
-  if (!exists(path.join(ROOT, 'dist/blog/posts', post.slug, 'index.html'))) problems.push(`dist/blog/posts/${post.slug}/index.html missing (run npm run build)`);
-  // The old portfolio.aimansam.my/blog/... address keeps a redirect page.
-  if (!exists(path.join(ROOT, 'blog/posts', post.slug, 'index.html'))) problems.push(`blog/posts/${post.slug}/index.html (redirect page) missing (run npm run build)`);
-});
-['index.html', 'sitemap.xml', 'robots.txt', '404.html', 'feed.xml', '_headers', '_redirects', 'about/index.html', 'archive/index.html', 'categories/index.html', 'tags/index.html', 'assets/js/data/search.json', 'assets/img/avatar.webp'].forEach((name) => {
-  if (!exists(path.join(ROOT, 'dist/blog', name))) problems.push(`dist/blog/${name} missing (run npm run build)`);
-});
-['index.html', 'sitemap.xml'].forEach((name) => {
-  if (!exists(path.join(ROOT, 'dist/card', name))) problems.push(`dist/card/${name} missing (run npm run build)`);
-});
-['sitemap.xml', 'robots.txt', '404.html'].forEach((name) => {
-  if (!exists(path.join(ROOT, name))) problems.push(`${name} missing`);
-});
+const projects = filesIn(path.join(ROOT, 'content/projects'), '.json').map((file) => path.basename(file, '.json'));
+const postsFile = path.join(ROOT, 'content/blog/posts.json');
+const posts = fs.existsSync(postsFile) ? JSON.parse(fs.readFileSync(postsFile, 'utf8')).posts.map(({ slug }) => slug) : [];
+expect(ROOT, ['content/blog/posts.json']);
+expect(PORTFOLIO_DIST, [
+  'index.html', 'about.html', 'projects.html', 'gallery.html', '404.html', 'sitemap.xml', 'robots.txt', 'CNAME',
+  ...projects.map((id) => `projects/${id}/index.html`),
+  // The old portfolio.aimansam.my/blog/... addresses keep a redirect page.
+  'blog/index.html', ...posts.map((slug) => `blog/posts/${slug}/index.html`)
+]);
+expect(BLOG_DIST, [
+  'index.html', 'sitemap.xml', 'robots.txt', '404.html', 'feed.xml', '_headers', '_redirects', 'about/index.html', 'archive/index.html',
+  'categories/index.html', 'tags/index.html', 'assets/js/data/search.json', 'assets/img/avatar.webp',
+  ...posts.map((slug) => `posts/${slug}/index.html`)
+]);
+expect(CARD_DIST, ['index.html', '404.html', 'sitemap.xml', 'robots.txt', '_headers']);
+
+// 3. Local links, images, scripts and share images in the built pages.
+let pages = 0;
+[[PORTFOLIO_DIST, PORTFOLIO], [CARD_DIST, CARD]].forEach(([dist, site]) => filesIn(dist, '.html').forEach((file) => {
+  pages += 1;
+  const html = fs.readFileSync(file, 'utf8');
+  const address = `${site}/${path.relative(dist, file).split(path.sep).join('/')}`;
+  const links = [...html.matchAll(/\s(?:href|src|poster|content)="([^"]+)"/g)].map(([, value]) => value)
+    .filter((value) => /^(?:https?:\/\/|\.{0,2}\/)/.test(value));
+  const sources = [...html.matchAll(/\ssrcset="([^"]+)"/gi)].flatMap(([, value]) => value.split(',').map((item) => item.trim().split(/\s+/)[0]));
+  new Set([...links, ...sources]).forEach((link) => {
+    const target = new URL(link.replace(/&amp;/g, '&'), address);
+    if (target.origin !== site) return;
+    const local = path.join(dist, decodeURIComponent(target.pathname));
+    if (!fs.existsSync(target.pathname.endsWith('/') ? path.join(local, 'index.html') : local)) problems.push(`${rel(file)}: broken link ${link}`);
+  });
+}));
 
 if (problems.length) {
   console.error(`Site check failed with ${problems.length} problem(s):`);
   problems.forEach((problem) => console.error(`  - ${problem}`));
   process.exit(1);
 }
-console.log(`Site check passed (${files.length} files scanned).`);
+console.log(`Site check passed (${content.length} content files, ${pages} pages).`);

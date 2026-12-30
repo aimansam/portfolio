@@ -8,21 +8,21 @@ One repo builds three static sites for Aiman Sam (handle `zx10r`), a penetration
 
 | Site | Address | Source | Output | Host |
 |---|---|---|---|---|
-| Portfolio | portfolio.aimansam.my | root `*.html`, `content/site`, `content/projects`, `js/main.js` | repo root, in place | GitHub Pages |
+| Portfolio | portfolio.aimansam.my | `portfolio-site/` (Astro), `content/site`, `content/projects`, `assets/` | `dist/portfolio` | GitHub Pages |
 | Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `blog-site/` (Jekyll, Chirpy theme) | `dist/blog` | Cloudflare Workers static assets |
 | Link hub | aimansam.my | `card/` | `dist/card` | Cloudflare Workers static assets |
 
-Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Jekyll (Ruby) for the blog. No JS framework, bundler or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
+Stack: Astro with React components, Tailwind CSS 4 and shadcn/ui for the portfolio, plain HTML for the link hub, Jekyll (Ruby) for the blog. There are no unit tests. The scripts in `scripts/` are CommonJS on Node 22. `portfolio-site` is an npm workspace, so run `npm ci` in the repo root only.
 
 ## Rules
 
-1. **Never run `npm run prerender` in the working copy.** It rewrites the tracked HTML pages in place. Run it in a scratch copy (see [Verify](#verify)).
-2. **Never edit or commit generated files:** `dist/`, `blog/`, `projects/`, `sitemap.xml`, `css/site.css`, `content/blog/posts.json`, `content/site/blog-preview.json`. All are git-ignored.
-3. **`index.html` is tracked but partly generated.** `npm run build` rewrites its SEO tags from `content/site/seo.json`. Change the JSON, build, and commit both.
+1. **Never edit or commit generated files:** `dist/`, `portfolio-site/public/blog/`, `content/blog/posts.json`, `content/site/blog-preview.json`. All are git-ignored.
+2. **Text lives in `content/`, design in `portfolio-site/`.** Change the JSON to change what the site says. A few fixed texts are in the pages and components: page introductions, page descriptions and the photo caption.
+3. **Keep the web addresses.** `about.html`, `projects.html`, `gallery.html`, `projects/<id>/` and `/assets/...` are linked from other sites and search engines.
 4. **Pushing to `main` deploys all three sites.** Do not push work that fails the checks below.
 5. **No AI attribution in commits or PRs:** no `Co-Authored-By`, no "Generated with". Use a plain message, such as `Gallery: fix three captions`.
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
-7. **Assume everything committed is public.** The repo is public, and Pages also serves most of its root, including Markdown and draft posts under `/content/`. `draft: true` hides a post from the blog; it does not keep it secret.
+7. **Assume everything committed is public.** The repo is public, including draft posts. `draft: true` hides a post from the blog; it does not keep it secret.
 8. **Never commit secrets.** The Cloudflare deploy credentials live in GitHub Actions secrets, not in the repo.
 9. **One session per folder.** Start with `git status`. If there are changes you did not make, ask before touching them: another AI session may be working here. Use `git worktree` for parallel work.
 
@@ -103,62 +103,65 @@ Keep this simple for the owner: they want to throw in a `.md` and get a post, so
 
 ```bash
 npm ci
-npm run build      # all three sites; safe in the working copy
-npm run check      # after build: JSON validity, asset references, generated routes
-npm run preview    # blog only, with drafts, on :4000 (PORT=...; also uses the next port up), reloads on save
+npm run build          # all three sites, into dist/
+npm run check          # after build: JSON, missing images and pages, broken local links
+npm run check:types    # after changing code in portfolio-site
+npm run dev            # portfolio on :4321, reloads on save; run `npm run build` once first
+npm run preview        # blog only, with drafts, on :4000 (PORT=...; also uses the next port up), reloads on save
 npm run new-post -- "Title" --category CTF    # Research | CTF | Labs
 node scripts/set-email.js new@address --dry-run    # contact email is repeated in many files
 ```
 
-Preview the portfolio with `npm run build && python3 -m http.server 8123` from the repo root. Pages must be served over HTTP; `file://` breaks the modules and fetches.
+To see the built portfolio, run `npm run build && python3 -m http.server 8123 -d dist/portfolio`.
 
 `docker compose up -d --build` serves the portfolio, blog and link hub on 5200, 5201 and 5202. The images copy the files in, so edits need `--build`.
 
-The blog needs Ruby 3.2+ with Bundler. If they are missing, `scripts/lib/jekyll.js` runs Jekyll in the `ruby:3.4` Docker image instead. The first build installs the gems from `blog-site/Gemfile.lock` into `node_modules/.cache`, so `npm ci` means installing them again. The Ruby version is set in three places that must match: `scripts/lib/jekyll.js`, `Dockerfile` and `deploy.yml` (twice).
+The blog needs Ruby 3.2+ with Bundler. If they are missing, `scripts/lib/jekyll.js` runs Jekyll in the `ruby:3.4` Docker image instead. The first build installs the gems from `blog-site/Gemfile.lock` into `node_modules/.cache`, so `npm ci` means installing them again. `astro` is pinned to 7.4.1, the last version that runs on Node 22.22. Newer ones need Node 22.23.4 or later on the owner's machine, in CI and in Docker.
+
+The Ruby version is set in three places that must match: `scripts/lib/jekyll.js`, `Dockerfile` and `deploy.yml` (twice).
 
 ## How rendering works
 
-The portfolio's render code runs twice: in the browser, and at build time under jsdom. The blog is static HTML from Jekyll.
+**Portfolio.** Astro renders every page to plain HTML at build time. The React components (`.tsx`) are only templates: they never run in the browser, so `useState`, `useEffect` and `onClick` do nothing. Behaviour goes in the small scripts in `src/scripts/`. Astro builds the pages in `portfolio-site/src/pages`, which read the JSON through `src/lib/content.ts`.
 
-**Portfolio.** `js/main.js` → `loadPageContent()` in `content.js` picks JSON files by URL → `applyPortfolioContent()` in `apply.js` fills elements by `id`, using HTML string builders from `markup.js`. Then the motion and UI code starts. In CI, `scripts/prerender.js` runs the same two functions and saves the HTML. The browser still fetches the JSON and renders again on the live site.
+**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes them with a copy of `blog-site/` to `dist/blog-src`. `scripts/build-blog.js` runs Jekyll on that folder, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `portfolio-site/public/blog/`.
 
-**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes them with a copy of `blog-site/` to `dist/blog-src`. `scripts/build-blog.js` runs Jekyll on that folder, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `blog/`.
+The order in `npm run build` matters: the blog comes first because the portfolio shows its latest posts and copies the redirect pages, and the sitemap comes after the portfolio because Astro empties `dist/portfolio`.
 
-Consequences:
+### `portfolio-site`
 
-- Code in `apply.js`, `content.js`, `markup.js` and `utils.js` must run in Node. Do not touch `window` or `document` when the module loads, and avoid APIs jsdom lacks, such as `matchMedia`, unless they sit inside an event handler.
-- JSON overrides the HTML. Text in the `.html` files is a fallback, so edit the JSON, and keep the fallback in step.
-- `apply*` functions look elements up by `id` and skip missing ones silently. Renaming an `id` breaks content without an error.
-- Escape every content value with `escapeHtml()`. It returns `''` for non-strings in `utils.js`, so convert numbers first.
-
-### `js/modules`
-
-| File | Role |
+| Path | Role |
 |---|---|
-| `content.js` | URL → which JSON files to load |
-| `apply.js`, `markup.js` | Put content in the page; HTML string builders |
-| `utils.js` | `escapeHtml`, `resolvePortfolioUrl` (paths from the site root at any depth), active nav |
-| `ui.js` | Filters, lightbox, back-to-top, GA4 (off while `analyticsId` is empty) |
-| `motion.js` | Scroll reveal, count-up, FLIP |
-| `fx.js` | Portfolio effects: decoding text, code rain, custom cursor, page wipe, ticker. Loads GSAP on demand |
-| `boot.js` | Terminal intro on the home page |
+| `src/pages/` | One file per page; `projects/[id]/` makes one page per file in `content/projects` |
+| `src/layouts/Base.astro` | `<head>`: title, share tags, structured data, saved theme, analytics |
+| `src/layouts/Page.astro` | Base plus header, menu and footer |
+| `src/components/home.tsx`, `about.tsx`, `case-study.tsx` | Page contents |
+| `src/components/parts.tsx` | Shared pieces: headings, project card, filters, header, footer |
+| `src/components/Lightbox.astro` | Full-screen viewer for links marked `data-lightbox` |
+| `src/components/ui/` | shadcn/ui button and badge |
+| `src/lib/` | Content imports, link helpers, case study order |
+| `src/scripts/` | `site.ts` (scroll reveal, menu, theme, filters), `lightbox.ts`, `intro.js` (terminal intro on the home page) |
+| `src/styles/` | `global.css` (theme colours, motion), `intro.css` |
+| `public/` | Copied as is: `CNAME`, `robots.txt`, and `assets`, a symlink to the repo's `assets/` |
 
 ## Where to change things
 
 | To change | Edit |
 |---|---|
-| Name, tagline, intro, hero buttons and badges | `content/site/hero.json` (the About sidebar's name and tagline are hard-coded in `about.html`) |
+| Name, tagline, intro, availability, hero buttons, badges, social links | `content/site/hero.json` |
 | Home proof strip, featured research, chosen projects, contact block | `content/site/index.json` |
-| About text, skills, "Receipts" | `content/site/about.json` |
-| Certificates | `content/site/certificates.json`; it overrides the `certificates` block in `about.json` |
+| About text, skills, "Receipts" | `content/site/about.json` (the `story` steps are not shown) |
+| Certificates | `content/site/certificates.json` (the images and the copy in `about.json` are not shown) |
 | Project cards and filters | `content/site/projects.json` |
 | Case studies | `content/projects/<id>.json` |
 | Gallery | `content/site/gallery.json` |
-| Header and footer links | `navigation.json`, `footer.json` (blog: `blog-site/_tabs/` and `_data/contact.yml`) |
+| Titles and descriptions for search and sharing | `content/site/seo.json` (home), the page file in `portfolio-site/src/pages` (other pages) |
+| Colours | `:root` and `.dark` in `portfolio-site/src/styles/global.css` |
+| Menu and footer links | `navigation.json`; the line above the big footer name is `copy` in `footer.json` (blog: `blog-site/_tabs/` and `_data/contact.yml`) |
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
 
-The latest posts on the home page come from the generated `blog-preview.json`. The `blogPreview` block in `index.json` is only a fallback.
+The latest posts on the home page come from the generated `blog-preview.json`. From the `blogPreview` block in `index.json`, only the link address is used.
 
 ### Add a project
 
@@ -167,7 +170,7 @@ The latest posts on the home page come from the generated `blog-preview.json`. T
 3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`.
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
 
-The build creates the page from `project-pages/project.html`. Every field is explained in [docs/project-guide.md](docs/project-guide.md).
+The build creates the page and its sitemap entry. Every field is explained in [docs/project-guide.md](docs/project-guide.md).
 
 ### Change the blog's design
 
@@ -181,52 +184,45 @@ Three things there are deliberate:
 
 ### Add a portfolio page
 
-Copy the `<head>`, header and footer from an existing page; there is no shared layout file. Then register the page in `getPageContentFile()` in `content.js`, the page list in `scripts/prerender.js`, `scripts/build-sitemap.js`, both `COPY` lists in `Dockerfile`, and `.dockerignore`, which is an allow-list.
+1. Add `portfolio-site/src/pages/<name>.astro`. Copy `gallery.astro`, and set `path`, `title` and `description`.
+2. Add it to `scripts/build-sitemap.js`, and to the page list in `scripts/check-site.js`.
+3. To show it in the menu and footer, add it to `content/site/navigation.json`.
 
-## CSS
+## Design
 
-The portfolio loads 12 stylesheets, and order matters:
+The owner chose this look: very large text in Bricolage Grotesque, white or near-black background, one bold red. It is based on [shadcn-portfolio](https://github.com/techwithanirudh/shadcn-portfolio) (MIT, see `portfolio-site/LICENSE-shadcn-portfolio`).
 
-`tokens` → `layout/base` → `layout/home` → `layout/about` → `layout/projects` → `layout/responsive` → `layout/certs-gallery` → `layout/about-story` → `typography` → `utilities` → `flat` → `editorial`
-
-- **`editorial.css` is the current look.** It overrides everything before it, so older rules in `layout/*` and `flat.css` often have no effect. Start there and check which rule wins.
-- It is also layered inside: later sections override earlier ones. Search the whole file for a selector before adding another block, and edit the last rule that applies.
-- Its selectors start with `html body` to win on specificity. Follow that rather than adding `!important`.
-- To add or remove a stylesheet, update the `<link>` list in every page, including `project-pages/project.html`, **and** `CSS_FILES` in `scripts/prerender.js`. If the links and `CSS_FILES` do not match exactly, that page silently skips the production bundle.
-- These stylesheets are for the portfolio only. The blog's come from its theme.
-- Portfolio tokens are `--ed-*` in `editorial.css`; motion timings (`--ease-out`, `--dur-*`) are in `utilities.css`.
-
-Current design: warm paper background, Inter, hairline rules, one red accent, squared buttons, no drop shadows. Buttons do not move and the portrait does not animate; the owner removed both effects.
+- Style with Tailwind classes and the theme colours (`bg-primary`, `text-brand`, `text-muted-foreground`), not fixed colours.
+- `--primary` (`#e10600`) fills areas and buttons. `--brand` colours text and is lighter in dark mode so that it stays readable.
+- Check every change in light and dark. The page follows the device until the visitor uses the toggle.
+- The diagrams and cover cards use the same red: `scripts/diagrams/make_diagrams.py` and `scripts/covers/make_covers.py`.
+- Reuse `parts.tsx` before writing something new.
 
 ## Motion
 
-- Every effect must be off under `prefers-reduced-motion: reduce`, in both CSS and JS (`prefersReducedMotion()`).
-- Content must be visible without JS, and elements already on screen are never hidden by the reveal code.
-- Decoded headings contain a hidden readable copy (`.fx-sr`) and a visual copy (`.fx-visual`), so `innerText` returns the text twice.
-- Inline `<head>` scripts set `fx-boot`, `fx-arrive` and `skip-loader` before first paint. They pair with `boot.js` and `fx.js`; change them together.
+- Every effect must be off under `prefers-reduced-motion: reduce`, in both CSS and JS.
+- Content must be visible without JavaScript, and elements already on screen are never hidden by the reveal code. The `js` and `reveal-ready` classes on `<html>` control this.
+- Add `rise` to a block, or use `<Words>` for text, to reveal it on scroll.
+- The home intro runs once per visit. An inline script in `index.astro` covers the page before first paint and pairs with `intro.js`; change them together.
 
 ## Verify
 
 Run this before every commit. CI has no visual check.
 
 ```bash
-npm run build && npm run check
+npm run build && npm run check && npm run check:types
 git status --short    # only the files you meant to change
-
-# Production output, in a scratch copy
-T=$(mktemp -d) && git ls-files -co --exclude-standard | tar -cT - | tar -xC "$T" \
-  && ln -s "$PWD/node_modules" "$T/node_modules" \
-  && (cd "$T" && npm run build && npm run check && npm run prerender)
 ```
 
 For anything visible, open the affected pages in a headless browser (Python Playwright). `scripts/covers` and `scripts/logo` already use it.
 
 - Check about 1280px and 390px wide, with no console errors and no sideways scroll.
 - Use `reduced_motion='reduce'` for stable screenshots. Then run once with motion on, waiting about 5 seconds for the home intro.
+- For the portfolio, check light and dark (`color_scheme` in Playwright).
 - For the blog, serve `dist/blog` as its own root and check light and dark. The theme loads its fonts from Google, and Bootstrap, icons, search and image zoom from jsDelivr, so it looks broken without internet access.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check → prerender, then publishes the portfolio to Pages. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
+`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check, then publishes `dist/portfolio` to Pages. Only that folder is published. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
 
-The Pages step copies the repo root minus an exclude list. A new top-level file or folder is published unless you add it to that list.
+The `Dockerfile` runs the same build, so a new top-level folder that the build needs must be added there and to `.dockerignore`, which is an allow-list.

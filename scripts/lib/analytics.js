@@ -8,7 +8,7 @@ const path = require('path');
 const sites = JSON.parse(fs.readFileSync(path.join(__dirname, '../../content/site/sites.json'), 'utf8'));
 const tokens = sites.analytics?.cloudflareWebAnalytics || {};
 
-// Returns the beacon <script> for "portfolio", "blog" or "card", or '' when no token is set.
+// Returns the beacon <script>, or '' when no token is set. (The portfolio adds its own in Base.astro.)
 const beacon = (site) => {
   const token = String(tokens[site] || '').trim();
   if (!token) return '';

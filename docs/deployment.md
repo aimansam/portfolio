@@ -5,7 +5,7 @@ One repo builds **three sites**:
 | Site | Address | Source | Hosted on |
 |---|---|---|---|
 | Link hub | `aimansam.my` | `card/` → `dist/card` | Cloudflare (static assets) |
-| Portfolio | `portfolio.aimansam.my` | repo root | GitHub Pages (`CNAME`) |
+| Portfolio | `portfolio.aimansam.my` | `portfolio-site/` → `dist/portfolio` | GitHub Pages |
 | Blog (Pwn Diary) | `pwn.aimansam.my` | `content/blog/` → `dist/blog` | Cloudflare (static assets) |
 
 The three addresses live in `content/site/sites.json`. `npm run build` produces all of them;
@@ -14,9 +14,8 @@ the host for each site just publishes its own folder.
 ## Portfolio: GitHub Pages
 
 Pushing to `main` runs `.github/workflows/deploy.yml`:
-`npm ci` → `npm run build` → `npm run check` → `npm run prerender` → publish.
-The published folder leaves out `dist/`, `card/` and `blog-site/`. It still contains `blog/`,
-which is only small redirect pages: `portfolio.aimansam.my/blog/...` sends visitors and search
+`npm ci` → `npm run build` → `npm run check` → publish `dist/portfolio`.
+That folder also contains `blog/`, which is only small redirect pages: `portfolio.aimansam.my/blog/...` sends visitors and search
 engines to `pwn.aimansam.my/...` (GitHub Pages cannot do real 301s, so these use
 `<meta refresh>` plus a canonical link).
 
@@ -77,8 +76,8 @@ Cloudflare, add them there (Rules → Transform Rules → Modify Response Header
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Strict-Transport-Security` | `max-age=31536000` (only once HTTPS is final) |
 
-Optionally add a cache rule for `/assets/*` (for example 7 days). Assets are not
-content-hashed, so avoid `immutable`.
+Optionally add a cache rule for `/assets/*` (for example 7 days). Those files are not
+content-hashed, so avoid `immutable`. Files under `/_astro/` are hashed and can be cached for a year.
 
 ## Docker / nginx (self-host)
 
@@ -89,7 +88,7 @@ docker compose up -d
 # link hub   http://localhost:5202
 ```
 
-The multi-stage `Dockerfile` runs the same build and prerender once, then has one nginx target per
+The multi-stage `Dockerfile` runs the same build once, then has one nginx target per
 site (`portfolio` is the default; `blog` and `card` are built with `--target`). The portfolio uses
 `nginx.conf`, which also 301-redirects `/blog/...` to `pwn.aimansam.my`; the other two use
 `nginx-static.conf`. All add the 404 page, gzip, the security headers above and a 7-day cache on assets.
@@ -104,8 +103,8 @@ Both are switched on with a single value, and stay inert until then.
    custom address that forwards to your inbox. Confirm the verification email Cloudflare sends.
 2. Send yourself a test message to the new address.
 3. Run `node scripts/set-email.js hello@aimansam.my` (add `--dry-run` first to see which files change),
-   then `npm run build`, commit and push. It replaces the address in the header button, hero, footer, home page
-   contact panel, link hub, search data and 404 pages.
+   then `npm run build`, commit and push. It replaces the address in the menu, footer, home page
+   contact block, link hub and search data.
 4. Update the email inside `assets/resume/Resume.pdf` by hand, since that is a separate file.
 
 ### Cloudflare Web Analytics (free, no cookies, no banner)

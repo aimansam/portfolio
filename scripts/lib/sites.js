@@ -10,7 +10,8 @@ module.exports = {
   CARD: sites.card.replace(/\/$/, ''),
   PORTFOLIO: sites.portfolio.replace(/\/$/, ''),
   BLOG: sites.blog.replace(/\/$/, ''),
-  // The blog site is built here and served from its own root.
+  // Each site is built into its own folder and served from there.
+  PORTFOLIO_DIST: path.join(ROOT, 'dist/portfolio'),
   BLOG_DIST: path.join(ROOT, 'dist/blog'),
   CARD_DIST: path.join(ROOT, 'dist/card')
 };

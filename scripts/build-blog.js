@@ -1,7 +1,7 @@
 /**
  * Builds the blog (pwn.aimansam.my) into dist/blog with Jekyll and the Chirpy theme (blog-site/).
  * It also writes content/blog/posts.json, which feeds "latest posts" on the portfolio, and small redirect
- * pages in blog/ so old portfolio.aimansam.my/blog/ links still land on the new home.
+ * pages in portfolio-site/public/blog so old portfolio.aimansam.my/blog/ links still land on the new home.
  */
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const { jekyll } = require('./lib/jekyll');
 const { ROOT, BLOG, BLOG_DIST } = require('./lib/sites');
 
 const BLOG_DATA = path.join(ROOT, 'content/blog/posts.json');
-const OLD_BLOG_DIR = path.join(ROOT, 'blog');
+const OLD_BLOG_DIR = path.join(ROOT, 'portfolio-site/public/blog');
 
 function writeRedirects(posts) {
   fs.rmSync(OLD_BLOG_DIR, { recursive: true, force: true });

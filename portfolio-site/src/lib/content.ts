@@ -9,6 +9,7 @@ import certificates from '@content/site/certificates.json';
 import gallery from '@content/site/gallery.json';
 import blog from '@content/site/blog-preview.json';
 import seo from '@content/site/seo.json';
+import sites from '@content/site/sites.json';
 
 export const ABOUT = about.about;
 export const SKILLS = about.skills;
@@ -22,3 +23,5 @@ export const FOOTER = footer.footer;
 export const PROJECTS = projects.projects;
 export const POSTS = blog.blogPreview.items;
 export const SEO = seo.seo;
+/** Cloudflare Web Analytics; an empty token adds nothing. */
+export const ANALYTICS_TOKEN = sites.analytics.cloudflareWebAnalytics.portfolio;

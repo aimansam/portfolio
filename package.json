@@ -2,15 +2,15 @@
   "name": "portfolio",
   "private": true,
   "scripts": {
-    "build": "node scripts/fetch-badges.js && node scripts/build-blog.js && node scripts/update-blog-preview.js && node scripts/build-projects.js && node scripts/inject-seo.js && node scripts/build-sitemap.js && node scripts/build-card.js",
+    "build": "node scripts/fetch-badges.js && node scripts/build-blog.js && node scripts/update-blog-preview.js && npm run build:portfolio && node scripts/build-sitemap.js && node scripts/build-card.js",
     "build:portfolio": "npm run build -w portfolio-site",
-    "prerender": "node scripts/prerender.js",
     "check": "node scripts/check-site.js",
-    "new-post": "node scripts/new-post.js",
-    "preview": "node scripts/preview.js"
+    "check:types": "npm run check -w portfolio-site",
+    "dev": "npm run dev -w portfolio-site",
+    "preview": "node scripts/preview.js",
+    "new-post": "node scripts/new-post.js"
   },
   "devDependencies": {
-    "jsdom": "^25.0.1",
     "yaml": "^2.9.1"
   },
   "workspaces": [
