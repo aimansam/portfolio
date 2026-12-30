@@ -48,15 +48,6 @@
         "className": "hero-badge-link hero-badge-link-thm",
         "width": 329,
         "height": 88
-      },
-      {
-        "href": "https://app.hackthebox.com/users/2188751?profile-top-tab=machines&ownership-period=1M&profile-bottom-tab=prolabs",
-        "label": "Hack The Box badge",
-        "image": "./assets/images/badges/hackthebox.png",
-        "alt": "Hack The Box badge for zx10r",
-        "className": "hero-badge-link hero-badge-link-htb",
-        "width": 220,
-        "height": 50
       }
     ],
     "availability": "Open to graduate roles."

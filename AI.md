@@ -134,7 +134,7 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 |---|---|
 | `src/pages/` | One file per page; `projects/[id]/` makes one page per file in `content/projects` |
 | `src/layouts/Base.astro` | `<head>`: title, share tags, structured data, saved theme, analytics |
-| `src/layouts/Page.astro` | Base plus header, menu and footer |
+| `src/layouts/Page.astro` | Base plus header (links in the bar from 1024px, a Menu button below that) and footer |
 | `src/components/home.tsx`, `about.tsx`, `case-study.tsx` | Page contents |
 | `src/components/parts.tsx` | Shared pieces: headings, project card, filters, header, footer |
 | `src/components/Lightbox.astro` | Full-screen viewer for links marked `data-lightbox` |
