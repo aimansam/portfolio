@@ -17,7 +17,7 @@ Stack: Astro with React components, Tailwind CSS 4 and shadcn/ui for the portfol
 ## Rules
 
 1. **Never edit or commit generated files:** `dist/`, `portfolio-site/public/blog/`, `content/blog/posts.json`, `content/site/blog-preview.json`. All are git-ignored.
-2. **Text lives in `content/`, design in `portfolio-site/`.** Change the JSON to change what the site says. A few fixed texts are in the pages and components: page introductions, page descriptions and the photo caption.
+2. **Text lives in `content/`, design in `portfolio-site/`.** Change the JSON to change what the site says. A few things are fixed in the pages and components: page introductions, page descriptions, and the big photo with its caption (`home.tsx`, `about.tsx`).
 3. **Keep the web addresses.** `about.html`, `projects.html`, `gallery.html`, `projects/<id>/` and `/assets/...` are linked from other sites and search engines.
 4. **Pushing to `main` deploys all three sites.** Do not push work that fails the checks below.
 5. **No AI attribution in commits or PRs:** no `Co-Authored-By`, no "Generated with". Use a plain message, such as `Gallery: fix three captions`.
@@ -112,7 +112,7 @@ npm run new-post -- "Title" --category CTF    # Research | CTF | Labs
 node scripts/set-email.js new@address --dry-run    # contact email is repeated in many files
 ```
 
-To see the built portfolio, run `npm run build && python3 -m http.server 8123 -d dist/portfolio`.
+To see the built portfolio, run `npm run build && python3 -m http.server 8123 -d dist/portfolio`. If the port is taken, use another one, or you will be testing whatever already runs there. Stop the server when you are done.
 
 `docker compose up -d --build` serves the portfolio, blog and link hub on 5200, 5201 and 5202. The images copy the files in, so edits need `--build`.
 
@@ -148,20 +148,23 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 
 | To change | Edit |
 |---|---|
-| Name, tagline, intro, availability, hero buttons, badges, social links | `content/site/hero.json` |
+| Name, tagline, intro, hero buttons, badges, social links (menu and footer) | `content/site/hero.json` |
+| "Open to graduate roles." | `availability` in `hero.json` (top of the home page) **and** `copy` in `footer.json` |
 | Home proof strip, featured research, chosen projects, contact block | `content/site/index.json` |
-| About text, skills, "Receipts" | `content/site/about.json` (the `story` steps are not shown) |
-| Certificates | `content/site/certificates.json` (the images and the copy in `about.json` are not shown) |
+| About text, skills, "Receipts" | `content/site/about.json` |
+| Certificates | `content/site/certificates.json` |
 | Project cards and filters | `content/site/projects.json` |
 | Case studies | `content/projects/<id>.json` |
 | Gallery | `content/site/gallery.json` |
 | Titles and descriptions for search and sharing | `content/site/seo.json` (home), the page file in `portfolio-site/src/pages` (other pages) |
 | Colours | `:root` and `.dark` in `portfolio-site/src/styles/global.css` |
-| Menu and footer links | `navigation.json`; the line above the big footer name is `copy` in `footer.json` (blog: `blog-site/_tabs/` and `_data/contact.yml`) |
+| Menu and footer page links | `content/site/navigation.json` (blog: `blog-site/_tabs/` and `_data/contact.yml`) |
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
 
 The latest posts on the home page come from the generated `blog-preview.json`. From the `blogPreview` block in `index.json`, only the link address is used.
+
+Some fields are left over from the old design and show nowhere, so editing them changes nothing: `stats.items` and `contact.actions` in `index.json`, `story` and `certificates` in `about.json`, `links` in `footer.json`, `cta` in `navigation.json` (`set-email.js` still reads it), and the images in `certificates.json`.
 
 ### Add a project
 
@@ -191,6 +194,13 @@ Three things there are deliberate:
 ## Design
 
 The owner chose this look: very large text in Bricolage Grotesque, white or near-black background, one bold red. It is based on [shadcn-portfolio](https://github.com/techwithanirudh/shadcn-portfolio) (MIT, see `portfolio-site/LICENSE-shadcn-portfolio`).
+
+The owner also decided these, so do not change them unless asked:
+
+- The page links stay behind the "Menu" button on every screen size. Links in the top bar on desktop were tried and undone.
+- Both profile badges, TryHackMe and Hack The Box, stay on the home page.
+
+When changing the design:
 
 - Style with Tailwind classes and the theme colours (`bg-primary`, `text-brand`, `text-muted-foreground`), not fixed colours.
 - `--primary` (`#e10600`) fills areas and buttons. `--brand` colours text and is lighter in dark mode so that it stays readable.
@@ -224,5 +234,7 @@ For anything visible, open the affected pages in a headless browser (Python Play
 ## Deploy
 
 `.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check, then publishes `dist/portfolio` to Pages. Only that folder is published. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
+
+After the run succeeds, GitHub Pages can serve the old version for another minute, and browsers keep pages for 10 minutes. Check the live page for the actual change before saying it is live. The owner's own Docker containers do not update by themselves.
 
 The `Dockerfile` runs the same build, so a new top-level folder that the build needs must be added there and to `.dockerignore`, which is an allow-list.
