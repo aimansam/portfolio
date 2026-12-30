@@ -1,13 +1,21 @@
-FROM node:22-alpine AS build
+FROM node:22-slim AS node
+
+# The portfolio's build scripts need Node; the blog needs Ruby.
+FROM ruby:3.4 AS build
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 WORKDIR /workspace
 
 COPY ./package.json ./package-lock.json ./
 RUN npm ci
 
-# Hugo and Sass for the blog, in their own layer so content edits do not download them again.
-COPY ./scripts/lib/blog-tools.js ./scripts/lib/blog-tools.js
-RUN node scripts/lib/blog-tools.js
+# The blog's gems, in their own layer so content edits do not download them again.
+COPY ./scripts/lib/jekyll.js ./scripts/lib/sites.js ./scripts/lib/
+COPY ./content/site/sites.json ./content/site/sites.json
+COPY ./blog-site/Gemfile ./blog-site/Gemfile.lock ./blog-site/
+RUN node scripts/lib/jekyll.js
 
 COPY ./scripts ./scripts
 COPY ./content ./content

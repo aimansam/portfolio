@@ -1,13 +1,13 @@
 /**
- * Builds the blog (pwn.aimansam.my) into dist/blog with Hugo and the Stack theme (blog-site/).
+ * Builds the blog (pwn.aimansam.my) into dist/blog with Jekyll and the Chirpy theme (blog-site/).
  * It also writes content/blog/posts.json, which feeds "latest posts" on the portfolio, and small redirect
  * pages in blog/ so old portfolio.aimansam.my/blog/ links still land on the new home.
  */
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
-const { preparePosts, slugify } = require('./lib/posts');
-const { toolsEnv } = require('./lib/blog-tools');
+const { once } = require('events');
+const { preparePosts, slugify, JEKYLL_DIR } = require('./lib/posts');
+const { jekyll } = require('./lib/jekyll');
 const { ROOT, BLOG, BLOG_DIST } = require('./lib/sites');
 
 const BLOG_DATA = path.join(ROOT, 'content/blog/posts.json');
@@ -35,11 +35,12 @@ function writeRedirects(posts) {
 </html>
 `);
   };
-  ['', 'posts', 'tags', 'archive', 'about'].forEach((route) => stub(route));
+  ['', 'tags', 'archive', 'about'].forEach((route) => stub(route));
+  stub('posts', '');
   posts.forEach((post) => stub(`posts/${post.slug}`));
   new Set(posts.flatMap((post) => post.categories.map(slugify))).forEach((category) => stub(`categories/${category}`));
   new Set(posts.flatMap((post) => post.tags)).forEach((tag) => stub(`tags/${tag}`));
-  // Categories that were renamed (see blog-site/static/_redirects for the blog itself).
+  // Categories that were renamed (see blog-site/_redirects for the blog itself).
   Object.entries({ writeups: 'ctf', notes: 'research' }).forEach(([from, to]) => stub(`categories/${from}`, `categories/${to}`));
 }
 
@@ -48,16 +49,19 @@ async function main() {
   fs.writeFileSync(BLOG_DATA, `${JSON.stringify({ posts }, null, 2)}\n`);
   writeRedirects(posts);
 
+  fs.rmSync(BLOG_DIST, { recursive: true, force: true });
   const { analytics } = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/site/sites.json'), 'utf8'));
   const token = String(analytics?.cloudflareWebAnalytics?.blog || '').replace(/[^a-zA-Z0-9]/g, '');
-  const env = { ...(await toolsEnv()), HUGO_PARAMS_CFANALYTICSTOKEN: token };
-  fs.rmSync(BLOG_DIST, { recursive: true, force: true });
-  const result = spawnSync('hugo', ['--source', 'blog-site', '--destination', BLOG_DIST, '--baseURL', `${BLOG}/`, '--noBuildLock'], { cwd: ROOT, env, encoding: 'utf8' });
-  if (result.error) throw new Error(`Could not run Hugo: ${result.error.message}`);
-  const output = `${result.stdout}${result.stderr}`;
-  if (result.status !== 0) throw new Error(`Hugo failed (${result.signal || `exit ${result.status}`}):\n${output}`);
-  // Hugo's version is fixed (lib/blog-tools.js), so its notes about future removals in the theme can wait.
-  output.split('\n').filter((line) => line.startsWith('WARN') && !line.includes('deprecated:')).forEach((line) => console.warn(line));
+  const settings = path.join(ROOT, 'dist/blog-settings.yml');
+  fs.writeFileSync(settings, JSON.stringify({ url: BLOG, analytics: { cloudflare: { id: token || null } } }));
+  const relative = (file) => path.relative(ROOT, file);
+  const build = jekyll([
+    'build', '--quiet', '--strict_front_matter', '--disable-disk-cache',
+    '--source', relative(JEKYLL_DIR), '--destination', relative(BLOG_DIST),
+    '--config', `${relative(path.join(JEKYLL_DIR, '_config.yml'))},${relative(settings)}`
+  ], { env: { JEKYLL_ENV: 'production' } });
+  const [code, signal] = await once(build, 'exit');
+  if (code !== 0) throw new Error(`Jekyll failed (${signal || `exit ${code}`}).`);
   console.log(`Built blog with ${posts.length} posts.`);
 }
 

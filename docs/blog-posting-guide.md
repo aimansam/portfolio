@@ -73,24 +73,26 @@ Posts use standard Markdown: headings, lists, tables, links, quotes, footnotes. 
 
 **Code**: name the language after the backticks (`bash`, `python`, `c`, `powershell`, and so on) for colours. Leave it out for raw tool output.
 
-**Callouts**: `NOTE`, `TIP`, `IMPORTANT`, `WARNING` or `CAUTION`:
+**Callouts**: coloured boxes, written as on GitHub or in Obsidian. The colours are `NOTE` (blue), `TIP` (green), `WARNING` (yellow) and `DANGER` (red); other names work too and use the closest one.
 
 ```md
 > [!WARNING]
 > Only run this against systems you are authorised to test.
 ```
 
-**Hidden text** for flags and solutions:
+**Hidden text** for flags and solutions. Keep the empty lines:
 
 ```md
-{{< details summary="Root flag" >}}
+<details><summary>Root flag</summary>
+
 HTB{example}
-{{< /details >}}
+
+</details>
 ```
 
 **Links to other posts**: `[text](/posts/the-other-post/)`.
 
-Raw HTML is not shown. If a post needs to print `{{<` or `{{%` literally, write `{{</*` ... `*/>}}`, because Hugo reads those as commands even inside code blocks.
+Other HTML, such as `<script>`, is shown as text and never runs. Defanged addresses like `http://evil[.]com` do not become links.
 
 ## If The Build Fails
 
@@ -98,13 +100,13 @@ The message names the file. The usual causes are an image that is not next to th
 
 ## Changing The Blog Itself
 
-The blog uses [Hugo](https://gohugo.io) with the [Stack](https://stack.cai.im) theme.
+The blog uses [Jekyll](https://jekyllrb.com) with the [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) theme.
 
-- Menu, sidebar text, links and widgets: `blog-site/hugo.toml`
-- About page: `blog-site/content/about.md`
-- Photo: the `avatar.webp` entry in `blog-site/hugo.toml`
+- Name, tagline, photo and theme options: `blog-site/_config.yml`
+- Sidebar menu: `blog-site/_tabs/` (one file per entry; `about.md` is the About page)
+- Icons at the bottom of the sidebar: `blog-site/_data/contact.yml`
 
-Do not edit `blog-site/themes/stack/`; updating the theme would overwrite it.
+Chirpy normally prints a CC BY 4.0 licence under every post. That is turned off in `blog-site/_data/locales/en.yml`.
 
 ## Checklist
 

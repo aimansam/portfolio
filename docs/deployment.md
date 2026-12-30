@@ -43,7 +43,7 @@ The production branch is under Settings → Builds → Branch control.
 
 - **`www.aimansam.my`**: add it as a second custom domain on the link-hub app, or a Redirect Rule to `https://aimansam.my/`.
 - **Old links**: the redirect pages above cover them. For real 301s, add a Redirect Rule on `portfolio.aimansam.my`: when the path starts with `/blog`, redirect to `https://pwn.aimansam.my/` + the rest of the path.
-- **Headers and caching**: `dist/blog/_headers` and `dist/card/_headers` (sources: `blog-site/static/_headers`, `scripts/build-card.js`) are applied automatically, and `404-page` serves each site's own 404.html.
+- **Headers and caching**: `dist/blog/_headers` and `dist/card/_headers` (sources: `blog-site/_headers`, `scripts/build-card.js`) are applied automatically, and `404-page` serves each site's own 404.html.
 
 ### Deploying from GitHub Actions (recommended)
 

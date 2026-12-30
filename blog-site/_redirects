@@ -1,0 +1,24 @@
+# Old category names (renamed to CTF and Research).
+/categories/writeups /categories/ctf/ 301
+/categories/writeups/ /categories/ctf/ 301
+/categories/notes /categories/research/ 301
+/categories/notes/ /categories/research/ 301
+
+# Addresses from the earlier Hugo version of the blog.
+/index.xml /feed.xml 301
+/posts/index.xml /feed.xml 301
+/categories/index.xml /feed.xml 301
+/categories/:name/index.xml /feed.xml 301
+/tags/index.xml /feed.xml 301
+/tags/:name/index.xml /feed.xml 301
+/search / 301
+/search/ / 301
+/posts / 301
+/posts/ / 301
+/page/1 / 301
+/page/1/ / 301
+/posts/page/1/ / 301
+/categories/page/1/ /categories/ 301
+/categories/:name/page/1/ /categories/:name/ 301
+/tags/page/:number/ /tags/ 301
+/tags/:name/page/1/ /tags/:name/ 301

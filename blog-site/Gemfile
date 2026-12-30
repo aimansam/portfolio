@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+# Exact versions are in Gemfile.lock. To move to newer ones, run this in the repo root, then build and look:
+#   docker run --rm -v "$PWD/blog-site:/b" -w /b ruby:3.4 bundle lock --update
+
+source "https://rubygems.org"
+
+gem "jekyll-theme-chirpy", "~> 7.6"
+
+# Reads posts the way GitHub does (_plugins/markdown.rb).
+gem "commonmarker", "~> 3.1"
+
+# Ruby 3.4 no longer includes this, and Jekyll needs it.
+gem "bigdecimal"

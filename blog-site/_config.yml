@@ -1,0 +1,78 @@
+# Pwn Diary: Jekyll with the Chirpy theme (a gem, see Gemfile).
+# Theme options: https://github.com/cotes2020/chirpy-starter/blob/main/_config.yml
+# Posts live in content/blog/posts at the repo root. The build adds the site address and the
+# Cloudflare analytics token from content/site/sites.json.
+theme: jekyll-theme-chirpy
+lang: en
+timezone: Asia/Kuala_Lumpur
+
+title: Pwn Diary
+tagline: Writeups, lab notes and malware analysis by zx10r.
+description: Writeups, lab notes and malware analysis by zx10r.
+avatar: /assets/img/avatar.webp # copied from assets/images/me by scripts/lib/posts.js
+
+github:
+  username: aimansam
+social:
+  name: Aiman Sam
+  links: # the first is where the name in the footer and posts links to
+    - https://portfolio.aimansam.my/
+    - https://github.com/aimansam
+
+theme_mode: # empty follows the reader's system; or light, dark
+toc: true
+paginate: 10
+comments:
+  provider:
+pwa:
+  enabled: false # it keeps old pages in the reader's browser
+
+# Drafts and scheduled posts are left out before Jekyll runs (scripts/lib/posts.js).
+future: true
+include: [_headers, _redirects]
+exclude: [Gemfile, Gemfile.lock, vendor]
+
+markdown: GitHub # _plugins/markdown.rb
+
+collections:
+  tabs:
+    output: true
+    sort_by: order
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      toc: true
+      # Show {{ ... }} and {% ... %} in posts as written, for template injection payloads.
+      render_with_liquid: false
+      permalink: /posts/:title/
+  - scope:
+      path: ""
+      type: tabs
+    values:
+      layout: page
+      permalink: /:title/
+
+sass:
+  style: compressed
+
+compress_html:
+  clippings: all
+  comments: all
+  endings: all
+  profile: false
+  blanklines: false
+  ignore:
+    envs: [development]
+
+jekyll-archives:
+  enabled: [categories, tags]
+  layouts:
+    category: category
+    tag: tag
+  permalinks:
+    tag: /tags/:name/
+    category: /categories/:name/

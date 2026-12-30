@@ -58,7 +58,7 @@ posts.forEach((post) => {
   // The old portfolio.aimansam.my/blog/... address keeps a redirect page.
   if (!exists(path.join(ROOT, 'blog/posts', post.slug, 'index.html'))) problems.push(`blog/posts/${post.slug}/index.html (redirect page) missing (run npm run build)`);
 });
-['index.html', 'sitemap.xml', 'robots.txt', '404.html', 'index.xml', '_headers', '_redirects', 'about/index.html', 'archive/index.html', 'search/index.html', 'search/index.json', 'tags/index.html'].forEach((name) => {
+['index.html', 'sitemap.xml', 'robots.txt', '404.html', 'feed.xml', '_headers', '_redirects', 'about/index.html', 'archive/index.html', 'categories/index.html', 'tags/index.html', 'assets/js/data/search.json', 'assets/img/avatar.webp'].forEach((name) => {
   if (!exists(path.join(ROOT, 'dist/blog', name))) problems.push(`dist/blog/${name} missing (run npm run build)`);
 });
 ['index.html', 'sitemap.xml'].forEach((name) => {

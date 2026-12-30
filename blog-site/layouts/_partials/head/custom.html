@@ -1,4 +1,0 @@
-{{- /* Cloudflare Web Analytics; the build sets the token from content/site/sites.json. */ -}}
-{{- with site.Params.cfAnalyticsToken -}}
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ . }}"}'></script>
-{{- end -}}

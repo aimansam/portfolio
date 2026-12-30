@@ -3,7 +3,7 @@
  * connections see real content before the page scripts run. It reuses the
  * browser's own render modules inside jsdom. Rewrites pages in place, so run it
  * only in the build (Docker / CI), never on your working copy: `npm run prerender`.
- * Run `npm run build` first; it generates the project pages. (The blog is plain HTML from Hugo already.)
+ * Run `npm run build` first; it generates the project pages. (The blog is plain HTML from Jekyll already.)
  */
 const fs = require('fs');
 const path = require('path');

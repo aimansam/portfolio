@@ -1,0 +1,9 @@
+# Icons at the bottom of the sidebar. Icon names: https://fontawesome.com/search?ic=free
+- type: github
+  icon: "fab fa-github"
+- type: portfolio
+  icon: "fas fa-link"
+  url: https://portfolio.aimansam.my/
+- type: rss
+  icon: "fas fa-rss"
+  noblank: true

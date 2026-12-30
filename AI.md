@@ -9,10 +9,10 @@ One repo builds three static sites for Aiman Sam (handle `zx10r`), a penetration
 | Site | Address | Source | Output | Host |
 |---|---|---|---|---|
 | Portfolio | portfolio.aimansam.my | root `*.html`, `content/site`, `content/projects`, `js/main.js` | repo root, in place | GitHub Pages |
-| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `blog-site/` (Hugo, Stack theme) | `dist/blog` | Cloudflare Workers static assets |
+| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `blog-site/` (Jekyll, Chirpy theme) | `dist/blog` | Cloudflare Workers static assets |
 | Link hub | aimansam.my | `card/` | `dist/card` | Cloudflare Workers static assets |
 
-Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Hugo for the blog. No JS framework, bundler or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
+Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Jekyll (Ruby) for the blog. No JS framework, bundler or unit tests. Build scripts are CommonJS Node 22; browser modules in `js/` are ESM. The only npm dependencies are `jsdom` and `yaml`.
 
 ## Rules
 
@@ -65,8 +65,8 @@ summary: "One factual sentence taken from the post."
 - Obsidian images `![[shot.png]]` become `![what it shows](shot.png)`. Copy the image in, and rename files with spaces.
 - Obsidian links `[[Other note]]` become `[text](/posts/<slug>/)` if that post exists, otherwise plain text.
 - Give code blocks a language (`bash`, `python`, `c`, `powershell`); leave raw tool output without one.
-- `{{<` and `{{%` are Hugo commands even inside code blocks. To print them, write `{{</* name */>}}` or `{{%/* name */%}}`.
-- Defang live malicious IPs and domains (`1[.]2[.]3[.]4`) and put flags inside `{{< details summary="Flag" >}}` ... `{{< /details >}}`. Tell the owner if you did either.
+- Posts are read as GitHub/Obsidian Markdown. Callouts (`> [!WARNING]`) work, `{{ }}` and `{% %}` print as written, and HTML other than `<details>`, `<summary>`, `<kbd>`, `<mark>`, `<sub>`, `<sup>` and `<br>` shows as text.
+- Defang live malicious IPs and domains (`1[.]2[.]3[.]4`) and put flags inside `<details><summary>Flag</summary>` ... `</details>`, with an empty line after the first tag and before the last. Tell the owner if you did either.
 
 **5. Check it.**
 
@@ -111,15 +111,15 @@ Preview the portfolio with `npm run build && python3 -m http.server 8123` from t
 
 `docker compose up -d --build` serves the portfolio, blog and link hub on 5200, 5201 and 5202. The images copy the files in, so edits need `--build`.
 
-`npm run build` downloads fixed versions of Hugo and Dart Sass into `node_modules/.cache/blog-tools` the first time (64-bit Linux; elsewhere install both). Versions and checksums are in `scripts/lib/blog-tools.js`.
+The blog needs Ruby 3.2+ with Bundler. If they are missing, `scripts/lib/jekyll.js` runs Jekyll in the `ruby:3.4` Docker image instead. The first build installs the gems from `blog-site/Gemfile.lock` into `node_modules/.cache`, so `npm ci` means installing them again.
 
 ## How rendering works
 
-The portfolio's render code runs twice: in the browser, and at build time under jsdom. The blog is static HTML from Hugo.
+The portfolio's render code runs twice: in the browser, and at build time under jsdom. The blog is static HTML from Jekyll.
 
 **Portfolio.** `js/main.js` → `loadPageContent()` in `content.js` picks JSON files by URL → `applyPortfolioContent()` in `apply.js` fills elements by `id`, using HTML string builders from `markup.js`. Then the motion and UI code starts. In CI, `scripts/prerender.js` runs the same two functions and saves the HTML. The browser still fetches the JSON and renders again on the live site.
 
-**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes Hugo-ready copies to `dist/blog-src`. `scripts/build-blog.js` runs Hugo on `blog-site/`, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `blog/`.
+**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes them with a copy of `blog-site/` to `dist/blog-src`. `scripts/build-blog.js` runs Jekyll on that folder, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `blog/`.
 
 Consequences:
 
@@ -151,7 +151,7 @@ Consequences:
 | Project cards and filters | `content/site/projects.json` |
 | Case studies | `content/projects/<id>.json` |
 | Gallery | `content/site/gallery.json` |
-| Header and footer links | `navigation.json`, `footer.json` (blog: `menus` in `blog-site/hugo.toml`) |
+| Header and footer links | `navigation.json`, `footer.json` (blog: `blog-site/_tabs/` and `_data/contact.yml`) |
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
 
@@ -168,7 +168,13 @@ The build creates the page from `project-pages/project.html`. Every field is exp
 
 ### Change the blog's design
 
-The owner chose a ready-made theme over custom code. Prefer an option in `blog-site/hugo.toml`. If the theme has none, override a single template by copying it to the same path under `blog-site/layouts/`. Never edit `blog-site/themes/stack/`: it is an unmodified copy of Stack v4.0.4 (GPL-3.0, keep its `LICENSE`). To update it, replace the folder with a newer release.
+The owner chose a ready-made theme over custom code. Prefer an option in `blog-site/_config.yml`. If the theme has none, override a single file by copying it from the theme gem to the same path under `blog-site/`. The theme itself is a gem (MIT), so there is no copy to edit; the version is fixed in `Gemfile.lock`, and `blog-site/Gemfile` says how to update it.
+
+Three things there are deliberate:
+
+- `_plugins/markdown.rb` replaces kramdown, which turns `a | b` into a table, restarts numbered lists after a code block and lets `<script>` in a post run. It must keep producing the exact markup that the theme's `_includes/refactor-content.html` searches for. After a theme update, check code blocks, task lists and callouts.
+- `_data/locales/en.yml` removes the CC BY 4.0 licence that Chirpy prints under every post. The owner did not choose that licence.
+- `_redirects` keeps the addresses from the earlier Hugo version of the blog working.
 
 ### Add a portfolio page
 

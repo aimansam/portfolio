@@ -112,7 +112,7 @@ See [docs/blog-posting-guide.md](docs/blog-posting-guide.md) for images, headers
 ```bash
 npm run build
 # Runs in sequence:
-#   1. node scripts/build-blog.js          — build the blog with Hugo into dist/blog (+ redirect pages in blog/)
+#   1. node scripts/build-blog.js          — build the blog with Jekyll into dist/blog (+ redirect pages in blog/)
 #   2. node scripts/update-blog-preview.js — update blog-preview.json
 #   3. node scripts/build-projects.js      — write projects/<id>/index.html per project
 #   4. node scripts/inject-seo.js          — inject SEO meta + JSON-LD into index.html
@@ -126,7 +126,9 @@ npm run check      # static integrity check: JSON, asset references, generated r
 
 `dist/`, `blog/` (redirect pages), `projects/`, `sitemap.xml`, `content/blog/posts.json` and `content/site/blog-preview.json` are generated and git-ignored; never edit them by hand.
 
-The `Dockerfile` runs `npm run build` in a Node build stage, then copies the output into nginx. GitHub Actions runs the same command before publishing to Pages, so there is a single build path.
+The blog step needs Ruby 3.2 or newer with Bundler, or Docker; without Ruby, the script runs Jekyll in Docker by itself.
+
+The `Dockerfile` runs `npm run build` in a build stage with Node and Ruby, then copies the output into nginx. GitHub Actions runs the same command before publishing to Pages, so there is a single build path.
 
 ---
 
@@ -179,7 +181,7 @@ portfolio/
 ├── index.html, about.html, projects.html, gallery.html, 404.html   # Portfolio pages
 ├── project-pages/project.html  # Case-study template (copied to projects/<id>/)
 ├── card/                       # Link hub source (aimansam.my)
-├── blog-site/                  # Blog: Hugo config, About page, headers, redirects, Stack theme
+├── blog-site/                  # Blog: Jekyll config, Chirpy theme version, About page, redirects
 ├── content/
 │   ├── site/                   # Portfolio, navigation, SEO, sites.json (the three addresses)
 │   ├── projects/               # One JSON per case study
@@ -218,7 +220,7 @@ portfolio/
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The blog's theme in `blog-site/themes/stack` is [Stack](https://github.com/CaiJimmy/hugo-theme-stack) by Jimmy Cai, under GPL-3.0 (see its own `LICENSE`).
+MIT — see [LICENSE](LICENSE). The blog's theme is [Chirpy](https://github.com/cotes2020/jekyll-theme-chirpy) by Cotes Chung, also under MIT.
 
 ---
 

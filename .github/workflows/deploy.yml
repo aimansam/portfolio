@@ -27,6 +27,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Ruby for the blog
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '3.4'
+
       - name: Install build dependencies
         run: npm ci
 
@@ -86,6 +91,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+
+      - name: Setup Ruby for the blog
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '3.4'
 
       - name: Build blog and link hub
         if: env.CLOUDFLARE_API_TOKEN != ''

@@ -1,5 +1,5 @@
 /**
- * Loads blog posts from content/blog/posts and prepares them for Hugo.
+ * Loads blog posts from content/blog/posts and prepares them, with blog-site/, for Jekyll.
  *
  * Supported layouts (mix freely):
  *   <slug>.md            one Markdown file
@@ -15,7 +15,11 @@ const YAML = require('yaml');
 
 const ROOT = path.join(__dirname, '../..');
 const POSTS_DIR = path.join(ROOT, 'content/blog/posts');
-const HUGO_POSTS_DIR = path.join(ROOT, 'dist/blog-src/posts');
+const SITE_DIR = path.join(ROOT, 'blog-site');
+// What Jekyll reads: blog-site/ plus the prepared posts.
+const JEKYLL_DIR = path.join(ROOT, 'dist/blog-src');
+// Files the blog shares with the portfolio.
+const SHARED = { 'assets/img/avatar.webp': 'assets/images/me/aimansamwinner-720.webp' };
 
 const slugify = (value) => String(value || '')
   .toLowerCase()
@@ -24,17 +28,24 @@ const slugify = (value) => String(value || '')
 
 const isRemote = (url) => /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(url);
 
-// The Markdown without its fenced code blocks.
+// The Markdown without its fenced code blocks. A block ends at a fence at least as long as the one that opened it.
 const withoutCode = (markdown) => {
-  let inFence = false;
+  let open = '';
   return markdown.split('\n').filter((line) => {
-    if (/^\s*(```|~~~)/.test(line)) {
-      inFence = !inFence;
+    const fence = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})(.*)$/.exec(line);
+    if (open) {
+      if (fence && fence[1].startsWith(open) && !fence[2].trim()) open = '';
       return false;
     }
-    return !inFence;
+    if (fence && !fence[2].includes('`')) [, open] = fence;
+    return !open;
   }).join('\n');
 };
+
+// The Hugo version of the blog hid text with a shortcode.
+const hiddenText = (markdown) => markdown
+  .replace(/^\{\{< details summary="([^"\n]*)" >\}\}$/gm, '<details><summary>$1</summary>\n')
+  .replace(/^\{\{< \/details >\}\}$/gm, '\n</details>');
 
 const images = (markdown) => [...withoutCode(markdown).replace(/`[^`\n]*`/g, '').matchAll(/!\[([^\]]*)\]\(<?([^)\s>]+)/g)]
   .map((match) => ({ alt: match[1], image: match[2] }));
@@ -126,6 +137,7 @@ function readPost({ file, name, dir }) {
   files.forEach((image) => {
     if (!path.resolve(from, image).startsWith(from + path.sep)) throw new Error(`${rel}: image "${image}" is outside the post's folder`);
     if (!fs.existsSync(path.join(from, image))) throw new Error(`${rel}: image "${image}" not found next to the post`);
+    if (/(^|\/)[._#~]/.test(image)) throw new Error(`${rel}: rename image "${image}"; names cannot start with . _ # or ~`);
   });
 
   return {
@@ -148,37 +160,42 @@ function readPost({ file, name, dir }) {
   };
 }
 
-// Only touches files that differ, and never the posts folder itself: the preview server is watching it.
-const writeIfChanged = (file, bytes) => {
-  if (fs.existsSync(file) && fs.readFileSync(file).equals(bytes)) return;
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, bytes);
-};
-
 const listFiles = (dir) => (fs.existsSync(dir)
   ? fs.readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)))
   : []);
 
-/** Writes one post for Hugo: dist/blog-src/posts/<slug>/index.md plus the files beside it. */
-function writeForHugo({ dir, from, files, body, post }) {
-  const target = path.join(HUGO_POSTS_DIR, post.slug);
-  const assets = dir ? listFiles(dir).filter((name) => name !== 'index.md') : files;
-  assets.forEach((name) => writeIfChanged(path.join(target, name), fs.readFileSync(path.join(from, name))));
-  const keep = new Set(['index.md', ...assets.map((name) => path.normalize(name))]);
-  listFiles(target).filter((name) => !keep.has(name)).forEach((name) => fs.rmSync(path.join(target, name)));
+/** The files Jekyll needs for one post: _posts/<date>-<slug>.md, and posts/<slug>/ for what sits beside it. */
+function postFiles({ dir, from, files, body, post }) {
+  const beside = dir ? listFiles(dir).filter((name) => name !== 'index.md') : files;
   const header = {
     title: post.title,
     date: post.date,
-    ...(post.updated ? { lastmod: post.updated } : {}),
+    ...(post.updated ? { last_modified_at: post.updated } : {}),
     description: post.summary,
     tags: post.tags,
     categories: post.categories,
+    media_subpath: `/posts/${post.slug}/`,
     ...(post.cover ? { image: post.cover } : {}),
-    draft: post.draft
+    ...(/^\s*(?:`{3,}|~{3,})\s*mermaid\b/m.test(body) ? { mermaid: true } : {})
   };
-  writeIfChanged(path.join(target, 'index.md'), Buffer.from(`---\n${YAML.stringify(header)}---\n\n${body}`));
+  return [
+    // JSON is valid YAML, and leaves no value open to interpretation.
+    [`_posts/${malaysiaTime(post.date).slice(0, 10)}-${post.slug}.md`, Buffer.from(`---\n${JSON.stringify(header, null, 2)}\n---\n\n${hiddenText(body)}\n`)],
+    ...beside.map((name) => [path.join('posts', post.slug, name), fs.readFileSync(path.join(from, name))])
+  ];
+}
+
+// Only touches files that differ: the preview server is watching the folder.
+function writeSource(wanted) {
+  wanted.forEach((bytes, name) => {
+    const file = path.join(JEKYLL_DIR, name);
+    if (fs.existsSync(file) && fs.readFileSync(file).equals(bytes)) return;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, bytes);
+  });
+  listFiles(JEKYLL_DIR).filter((name) => !wanted.has(name) && !name.startsWith('.')).forEach((name) => fs.rmSync(path.join(JEKYLL_DIR, name)));
 }
 
 /**
@@ -208,11 +225,13 @@ function preparePosts({ drafts = false, now = new Date() } = {}) {
   });
   if (problems.length) throw new Error(`Blog build failed:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
 
-  fs.mkdirSync(HUGO_POSTS_DIR, { recursive: true });
-  const slugs = new Set(loaded.map(({ post }) => post.slug));
-  fs.readdirSync(HUGO_POSTS_DIR).filter((name) => !slugs.has(name)).forEach((name) => fs.rmSync(path.join(HUGO_POSTS_DIR, name), { recursive: true }));
-  loaded.forEach(writeForHugo);
+  const isSource = (name) => !/^(?:Gemfile|\.bundle|vendor)/.test(name);
+  writeSource(new Map([
+    ...listFiles(SITE_DIR).filter(isSource).map((name) => [name, fs.readFileSync(path.join(SITE_DIR, name))]),
+    ...Object.entries(SHARED).map(([name, file]) => [name, fs.readFileSync(path.join(ROOT, file))]),
+    ...loaded.flatMap(postFiles)
+  ]));
   return loaded.map(({ post }) => post).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
-module.exports = { preparePosts, slugify, POSTS_DIR };
+module.exports = { preparePosts, slugify, POSTS_DIR, SITE_DIR, JEKYLL_DIR };

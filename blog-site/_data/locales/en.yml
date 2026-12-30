@@ -1,0 +1,5 @@
+# Changes to the theme's own text. Chirpy says every post is licensed under CC BY 4.0; these posts are not.
+copyright:
+  license:
+    template: false
+  brief: false
