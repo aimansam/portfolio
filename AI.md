@@ -24,6 +24,7 @@ Stack: plain HTML, CSS and ES modules for the portfolio and link hub, Jekyll (Ru
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
 7. **Assume everything committed is public.** The repo is public, and Pages also serves most of its root, including Markdown and draft posts under `/content/`. `draft: true` hides a post from the blog; it does not keep it secret.
 8. **Never commit secrets.** The Cloudflare deploy credentials live in GitHub Actions secrets, not in the repo.
+9. **One session per folder.** Start with `git status`. If there are changes you did not make, ask before touching them: another AI session may be working here. Use `git worktree` for parallel work.
 
 ## Publish a blog post
 
@@ -59,14 +60,16 @@ summary: "One factual sentence taken from the post."
 
 `grep -h '^tags:' -r content/blog/posts` lists the tags in use. Keep any header values the owner already wrote.
 
+There is no cover image unless the header sets `cover: shot.png`. Add one only when the owner asks: it is shown large, so anything under about 1000 px wide looks stretched.
+
 **4. Fix the format, not the writing.** The words are the owner's. Do not rewrite, shorten, add claims or change technical details. Mention typos or likely mistakes in your reply instead. Do fix these:
 
 - If the header has a `title`, delete a matching `# Title` line at the top of the text, or it shows twice.
-- Obsidian images `![[shot.png]]` become `![what it shows](shot.png)`. Copy the image in, and rename files with spaces.
+- Obsidian images `![[shot.png]]` become `![what it shows](shot.png)`. Copy the image in. Rename files with spaces, and names that start with `.`, `_`, `#` or `~`, which stop the build.
 - Obsidian links `[[Other note]]` become `[text](/posts/<slug>/)` if that post exists, otherwise plain text.
 - Give code blocks a language (`bash`, `python`, `c`, `powershell`); leave raw tool output without one.
 - Posts are read as GitHub/Obsidian Markdown. Callouts (`> [!WARNING]`) work, `{{ }}` and `{% %}` print as written, and HTML other than `<details>`, `<summary>`, `<kbd>`, `<mark>`, `<sub>`, `<sup>` and `<br>` shows as text.
-- Defang live malicious IPs and domains (`1[.]2[.]3[.]4`) and put flags inside `<details><summary>Flag</summary>` ... `</details>`, with an empty line after the first tag and before the last. Tell the owner if you did either.
+- Defang live malicious IPs and domains (`1[.]2[.]3[.]4`, `http://evil[.]com`; the blog leaves these as plain text, not links) and put flags inside `<details><summary>Flag</summary>` ... `</details>`, with an empty line after the first tag and before the last. Tell the owner if you did either.
 
 **5. Check it.**
 
@@ -85,7 +88,7 @@ git commit -m "Publish: <title>"
 git push origin main
 ```
 
-**7. Confirm it is live** in a minute or two: `gh run list -L 1` shows the deploy, and `https://pwn.aimansam.my/posts/<slug>/` should return 200. Reply with the link and list anything you changed in the text.
+**7. Confirm it is live** in a minute or two: `gh run list -L 1` shows the deploy, and `https://pwn.aimansam.my/posts/<slug>/` should return 200. For a few minutes after a deploy, Cloudflare can still return an old page or a 404, even for the stylesheet, so check again before treating it as broken. Reply with the link and list anything you changed in the text.
 
 Other requests:
 
@@ -102,7 +105,7 @@ Keep this simple for the owner: they want to throw in a `.md` and get a post, so
 npm ci
 npm run build      # all three sites; safe in the working copy
 npm run check      # after build: JSON validity, asset references, generated routes
-npm run preview    # blog only, with drafts, on :4000 (PORT=...), reloads on save
+npm run preview    # blog only, with drafts, on :4000 (PORT=...; also uses the next port up), reloads on save
 npm run new-post -- "Title" --category CTF    # Research | CTF | Labs
 node scripts/set-email.js new@address --dry-run    # contact email is repeated in many files
 ```
@@ -111,7 +114,7 @@ Preview the portfolio with `npm run build && python3 -m http.server 8123` from t
 
 `docker compose up -d --build` serves the portfolio, blog and link hub on 5200, 5201 and 5202. The images copy the files in, so edits need `--build`.
 
-The blog needs Ruby 3.2+ with Bundler. If they are missing, `scripts/lib/jekyll.js` runs Jekyll in the `ruby:3.4` Docker image instead. The first build installs the gems from `blog-site/Gemfile.lock` into `node_modules/.cache`, so `npm ci` means installing them again.
+The blog needs Ruby 3.2+ with Bundler. If they are missing, `scripts/lib/jekyll.js` runs Jekyll in the `ruby:3.4` Docker image instead. The first build installs the gems from `blog-site/Gemfile.lock` into `node_modules/.cache`, so `npm ci` means installing them again. The Ruby version is set in three places that must match: `scripts/lib/jekyll.js`, `Dockerfile` and `deploy.yml` (twice).
 
 ## How rendering works
 
@@ -220,7 +223,7 @@ For anything visible, open the affected pages in a headless browser (Python Play
 
 - Check about 1280px and 390px wide, with no console errors and no sideways scroll.
 - Use `reduced_motion='reduce'` for stable screenshots. Then run once with motion on, waiting about 5 seconds for the home intro.
-- For the blog, serve `dist/blog` as its own root and check light and dark. The theme loads its font from Google and its image zoom from jsDelivr.
+- For the blog, serve `dist/blog` as its own root and check light and dark. The theme loads its fonts from Google, and Bootstrap, icons, search and image zoom from jsDelivr, so it looks broken without internet access.
 
 ## Deploy
 

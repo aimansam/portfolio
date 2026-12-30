@@ -54,9 +54,11 @@ nmap -sC -sV 10.10.10.10
 > [!NOTE]
 > Callouts: NOTE, TIP, IMPORTANT, WARNING, CAUTION.
 
-{{< details summary="Flag" >}}
+<details><summary>Flag</summary>
+
 Hide flags and solutions until the reader clicks.
-{{< /details >}}
+
+</details>
 
 ## Takeaways
 
