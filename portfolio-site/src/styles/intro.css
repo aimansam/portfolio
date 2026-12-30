@@ -82,7 +82,7 @@ html.fx-boot::before {
 }
 
 .fx-term-prompt {
-  color: #ff6b5c;
+  color: #ff3b3b;
 }
 
 .fx-term-line.is-dim {
@@ -99,7 +99,7 @@ html.fx-boot::before {
   width: 0.55em;
   height: 1.05em;
   margin-left: 2px;
-  background: #ff6b5c;
+  background: #ff3b3b;
   vertical-align: text-bottom;
   animation: fx-blink 700ms steps(1, end) infinite;
 }
@@ -115,7 +115,7 @@ html.fx-boot::before {
 .fx-term-bar-fill {
   display: block;
   height: 100%;
-  background: #ff6b5c;
+  background: #ff3b3b;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 60ms linear;
@@ -128,10 +128,10 @@ html.fx-boot::before {
 
 .fx-term-granted {
   margin-top: 14px;
-  color: #ff6b5c;
+  color: #ff3b3b;
   font-weight: 700;
   letter-spacing: 0.28em;
-  text-shadow: 0 0 18px rgba(255, 107, 92, 0.65);
+  text-shadow: 0 0 18px rgba(255, 59, 59, 0.65);
   animation: fx-flicker 420ms steps(1, end) both;
 }
 
@@ -141,8 +141,8 @@ html.fx-boot::before {
   right: 0;
   left: 0;
   height: 2px;
-  background: #ff6b5c;
-  box-shadow: 0 0 22px 2px rgba(255, 107, 92, 0.7);
+  background: #ff3b3b;
+  box-shadow: 0 0 22px 2px rgba(255, 59, 59, 0.7);
   opacity: 0;
   transform: scaleX(0);
 }

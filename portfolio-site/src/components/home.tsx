@@ -81,7 +81,7 @@ const Research = () => {
       <article className="group relative overflow-hidden rounded-xl border transition-shadow hover:ring-2 hover:ring-muted">
         <img src={url(item.image)} alt="" width={1121} height={655} className="w-full border-b bg-black" />
         <div className="flex flex-col items-start gap-3 p-6">
-          <Badge className="rounded-xl bg-brand px-3 py-1 text-background">{item.label}</Badge>
+          <Badge className="rounded-xl px-3 py-1">{item.label}</Badge>
           <h2 id="research-title" className="text-xl font-bold tracking-tight text-pretty sm:text-2xl">
             <a {...link(item.href)} className="after:absolute after:inset-0">{item.title}</a>
           </h2>
@@ -110,7 +110,7 @@ const Highlights = () => (
     <dl className="divide-y rounded-xl border">
       {HOME.proof.items.map(({ value, label }) => (
         <div key={value} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-4 px-5 py-3.5">
-          <dt className="font-semibold tabular-nums">{value}</dt>
+          <dt className="font-bold text-brand tabular-nums">{value}</dt>
           <dd className="text-sm text-muted-foreground">{label}</dd>
         </div>
       ))}

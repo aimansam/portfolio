@@ -44,7 +44,7 @@ export default function Navbar({ path }: { path: string }) {
       <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30">
         <Dock
           label="Primary navigation"
-          className="pointer-events-auto h-16 gap-2 rounded-3xl bg-card/90 px-3 py-2 shadow-[0_0_10px_3px] shadow-primary/5 backdrop-blur-3xl sm:h-14 sm:rounded-full sm:px-2"
+          className="pointer-events-auto h-16 gap-2 rounded-3xl bg-card/90 px-3 py-2 shadow-[0_0_10px_3px] shadow-foreground/5 backdrop-blur-3xl sm:h-14 sm:rounded-full sm:px-2"
         >
           {content.navigation.items.map(({ href, label }) => {
             const Icon = ICONS[label] ?? FileTextIcon;
@@ -52,7 +52,7 @@ export default function Navbar({ path }: { path: string }) {
             return (
               <Tip key={href} label={label}>
                 <a {...link(href)} aria-label={label} aria-current={current ? 'page' : undefined} className={item}>
-                  <DockIcon className={cn(circle, current && 'border-brand/40 text-brand group-hover:text-brand', 'max-sm:size-8!')}>
+                  <DockIcon className={cn(circle, current && 'border-primary bg-primary text-primary-foreground group-hover:bg-primary group-hover:text-primary-foreground', 'max-sm:size-8!')}>
                     <Icon />
                   </DockIcon>
                   <Label>{label}</Label>

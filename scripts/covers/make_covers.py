@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-INK, ACCENT, SOFT = '#141414', '#d9291c', '#f7f7f7'
+INK, ACCENT, SOFT = '#141414', '#e10600', '#f7f7f7'
 
 def motif_ox():
     cells = ''
