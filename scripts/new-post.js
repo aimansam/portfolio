@@ -40,7 +40,7 @@ draft: true
 tags: []
 categories: [${category}]
 # summary: Optional. Defaults to the first paragraph.
-# cover: shot.png    # Optional. Defaults to the first image in the post.
+# cover: shot.png    # Optional. Shown large at the top; use an image at least 1000 px wide.
 ---
 
 Start with a short intro: what this is, and what the reader will learn.

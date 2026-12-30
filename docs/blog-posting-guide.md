@@ -21,7 +21,7 @@ The file can be plain text with no header. These are filled in for you:
 | Date | the day the file was first committed |
 | Web address | the file name |
 | Summary | the first paragraph |
-| Cover image | the first image in the post, if there is one |
+| Cover image | none, unless you set `cover:` in the header |
 | Category | Research |
 
 **Everything you push is public.** The repo is public, so even a draft can be read on GitHub.
@@ -37,7 +37,7 @@ date: 2026-12-30              # a future date schedules the post
 categories: [CTF]             # Research | CTF | Labs
 tags: [web, privilege-escalation]
 summary: "One sentence for the post list and search results."
-cover: login.png
+cover: login.png              # shown large at the top; use an image at least 1000 px wide
 updated: 2027-01-05
 draft: true                   # not published until you remove this
 ---

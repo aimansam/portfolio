@@ -121,7 +121,7 @@ function readPost({ file, name, dir }) {
   // Local images must exist; for a single .md they are looked up in the posts folder.
   const from = dir || path.dirname(file);
   const local = images(body).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''));
-  const cover = (data.cover && typeof data.cover === 'object' ? data.cover.image : data.cover) || data.image || local[0] || '';
+  const cover = (data.cover && typeof data.cover === 'object' ? data.cover.image : data.cover) || data.image || '';
   const files = [...new Set([...local, ...(cover && !isRemote(cover) ? [cover] : [])])];
   files.forEach((image) => {
     if (!path.resolve(from, image).startsWith(from + path.sep)) throw new Error(`${rel}: image "${image}" is outside the post's folder`);
