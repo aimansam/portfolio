@@ -9,7 +9,7 @@ One repo builds three static sites for Aiman Sam (handle `zx10r`), a penetration
 | Site | Address | Source | Output | Host |
 |---|---|---|---|---|
 | Portfolio | portfolio.aimansam.my | `portfolio-site/` (Astro), `content/site`, `content/projects`, `assets/` | `dist/portfolio` | GitHub Pages |
-| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts`, `blog-site/` (Jekyll, Chirpy theme) | `dist/blog` | Cloudflare Workers static assets |
+| Blog (Pwn Diary) | pwn.aimansam.my | `content/blog/posts` (public), private `aimansam/blogs` (invite-only), `blog-site/` (Jekyll, Chirpy theme) | `dist/blog` | Cloudflare Workers static assets |
 | Link hub | aimansam.my | `card/` | `dist/card` | Cloudflare Workers static assets |
 
 Stack: Astro with React components, Tailwind CSS 4 and shadcn/ui for the portfolio, plain HTML for the link hub, Jekyll (Ruby) for the blog. There are no unit tests. The scripts in `scripts/` are CommonJS on Node 22. `portfolio-site` is an npm workspace, so run `npm ci` in the repo root only.
@@ -22,7 +22,7 @@ Stack: Astro with React components, Tailwind CSS 4 and shadcn/ui for the portfol
 4. **Pushing to `main` deploys all three sites.** Do not push work that fails the checks below.
 5. **No AI attribution in commits or PRs:** no `Co-Authored-By`, no "Generated with". Use a plain message, such as `Gallery: fix three captions`.
 6. **Do not invent facts.** Certificates, rankings, CTF results, CVEs, dates and severities come from the owner. Ask when one is missing.
-7. **Assume everything committed is public.** The repo is public, including draft posts. `draft: true` hides a post from the blog; it does not keep it secret.
+7. **Assume everything committed is public.** The repo is public, including draft posts. `draft: true` hides a post from the blog; it does not keep it secret. Invite-only posts live in the private `aimansam/blogs` repo (see [Invite-only (premium) posts](#invite-only-premium-posts)).
 8. **Never commit secrets.** The Cloudflare deploy credentials live in GitHub Actions secrets, not in the repo.
 9. **One session per folder.** Start with `git status`. If there are changes you did not make, ask before touching them: another AI session may be working here. Use `git worktree` for parallel work.
 
@@ -96,10 +96,22 @@ Other requests:
 - **Unpublish:** set `draft: true` or delete the file, then push. Remind the owner that it stays readable in git history.
 - **Links between posts:** use `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
 - The home page's latest posts update by themselves. Change `featuredResearch` in `content/site/index.json` only when asked.
-
-- **Invite-only posts:** they live in the private repo (see [docs/deployment.md](docs/deployment.md#invite-only-posts)), never in `content/blog/posts`. The build renders them at `/members/<slug>/` behind Cloudflare Access and leaves them out of `posts.json` and public listings. With `preview: true`, a public teaser (text before `<!--more-->` or the first paragraph, plus `preview_image` if set) is also built at `/posts/<slug>/`. For local checks use the git-ignored `content/blog/premium/` folder; do not commit anything there.
+- **Invite-only posts:** not in this repo; see [Invite-only (premium) posts](#invite-only-premium-posts).
 
 Keep this simple for the owner: they want to throw in a `.md` and get a post, so do not add required fields or steps to the build. The owner's own guide is [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
+
+## Invite-only (premium) posts
+
+Premium posts stay out of this public repo. They live in the private repo `aimansam/blogs` under `posts/` (same layouts, header and image rules as public posts). The deploy job checks it out to `premium-blog/` with the `PREMIUM_BLOG_TOKEN` secret and sets `PREMIUM_POSTS_DIR=premium-blog/posts`. Override the repo or folder with the Actions repository variables `PREMIUM_BLOG_REPO` / `PREMIUM_BLOG_PATH`. Never put premium text or images in `content/blog/posts` or anywhere else in this repo: git history is public and kept.
+
+- **Build output:** `scripts/lib/posts.js` writes them to `_premium/` (Jekyll collection `premium`), rendered at `/members/<slug>/` with `sitemap: false` and copied under `members/<slug>/`. They never appear in `posts.json`, the portfolio's latest posts, the home page, archive, categories, tags, search, feed or sitemap.
+- **Access:** `/members/*` on `pwn.aimansam.my` is protected by a Cloudflare Zero Trust self-hosted app (destination type Public DNS, path `/members/*`) with an Allow policy on invitee emails and One-time PIN login. Add an email to invite; remove it to revoke. `blog-site/_headers` adds `X-Robots-Tag: noindex` and `Cache-Control: private, no-store` for `/members/*`; Access is what actually enforces the gate. Access must be configured before any premium post is deployed.
+- **Public teaser (`preview: true`):** add `preview: true` to a premium post's header to also build a public teaser as a normal post at `/posts/<slug>/` (listed in home, archive, search, feed and sitemap). The teaser text is everything before `<!--more-->`, or the first non-heading paragraph if the marker is missing. `preview_image: shot.png` sets the teaser cover; it and any images referenced in the teaser text are copied to `/posts/<slug>/`, while all other images stay under `/members/<slug>/`. `blog-site/_layouts/premium-teaser.html` wraps the teaser with a blurred "Members only" block linking to `/members/<slug>/`. Omit `preview` for a completely hidden post.
+- **Local check:** copy or clone the private `posts/` into the git-ignored `content/blog/premium/` (or set `PREMIUM_POSTS_DIR=/absolute/path`), run `npm run build && npm run check` and `npm run preview`; check `/members/<slug>/` and, with `preview: true`, `/posts/<slug>/`. Confirm with grep that private text/images do not appear in public HTML, feed, search or sitemap. Delete the local copy before finishing; never commit it.
+- **Publish/update:** edit and push the private repo, then trigger the deploy manually with `gh workflow run deploy.yml --repo aimansam/portfolio` (or push to `main` / wait for the daily run). Keep `date` and the file name on updates.
+- **If premium content was ever committed here:** deleting it or rewriting history locally is not enough. Rewriting `main` and force-pushing makes it unreachable, but GitHub keeps old commits accessible by SHA until purged; ask GitHub Support to remove unreachable cached objects, and request removal from search engines/archives if indexed.
+
+Setup details are in [docs/deployment.md](docs/deployment.md#invite-only-posts).
 
 ## Commands
 
@@ -126,7 +138,7 @@ The Ruby version is set in three places that must match: `scripts/lib/jekyll.js`
 
 **Portfolio.** Astro renders every page to plain HTML at build time. The React components (`.tsx`) are only templates: they never run in the browser, so `useState`, `useEffect` and `onClick` do nothing. Behaviour goes in the small scripts in `src/scripts/`. Astro builds the pages in `portfolio-site/src/pages`, which read the JSON through `src/lib/content.ts`.
 
-**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes them with a copy of `blog-site/` to `dist/blog-src`. `scripts/build-blog.js` runs Jekyll on that folder, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `portfolio-site/public/blog/`.
+**Blog.** `scripts/lib/posts.js` reads `content/blog/posts`, fills in missing titles, dates and summaries, checks images, and writes them with a copy of `blog-site/` to `dist/blog-src`. `scripts/build-blog.js` runs Jekyll on that folder, and writes `posts.json` (for the home page's latest posts) and the old-address redirect pages in `portfolio-site/public/blog/`. Premium posts from `PREMIUM_POSTS_DIR`/`content/blog/premium` are written alongside as `_premium/` (collection `premium`, see `blog-site/_config.yml`) plus, with `preview: true`, a teaser `_posts/` entry and public assets; `posts.json` only lists public posts.
 
 The order in `npm run build` matters: the blog comes first because the portfolio shows its latest posts and copies the redirect pages, and the sitemap comes after the portfolio because Astro empties `dist/portfolio`.
 
@@ -235,7 +247,7 @@ For anything visible, open the affected pages in a headless browser (Python Play
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check, then publishes `dist/portfolio` to Pages. Only that folder is published. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`. Setup and secrets are in [docs/deployment.md](docs/deployment.md).
+`.github/workflows/deploy.yml` runs on pushes to `main`, daily, and by hand. Each run does `npm ci` → build → check, then publishes `dist/portfolio` to Pages. Only that folder is published. Checkout uses full history, because undated posts take their date from git. A second job deploys the blog and link hub with `wrangler`; it also checks out the private premium posts repo when `PREMIUM_BLOG_TOKEN` is set (`PREMIUM_POSTS_DIR=premium-blog/posts`). Setup and secrets are in [docs/deployment.md](docs/deployment.md).
 
 After the run succeeds, GitHub Pages can serve the old version for another minute, and browsers keep pages for 10 minutes. Check the live page for the actual change before saying it is live. The owner's own Docker containers do not update by themselves.
 
