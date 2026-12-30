@@ -24,7 +24,7 @@ The source for three small sites that share one repo and one set of content: a l
 | Site | Address | What's there |
 |------|---------|--------------|
 | **Link hub** | [aimansam.my](https://aimansam.my) | One screen: photo, one line, links to the portfolio, the blog and every profile |
-| **Portfolio** | [portfolio.aimansam.my](https://portfolio.aimansam.my) | Home (proof, featured research, selected projects, latest posts), About, Projects with case studies, Gallery with filters |
+| **Portfolio** | [portfolio.aimansam.my](https://portfolio.aimansam.my) | Home (proof, latest find, selected projects, latest posts), About, Projects with case studies, Gallery with filters |
 | **Blog (Pwn Diary)** | [pwn.aimansam.my](https://pwn.aimansam.my) | Research, CTF and Labs writeups in Markdown, with search, tags, archive and RSS |
 
 Old `portfolio.aimansam.my/blog/...` addresses redirect to the blog.
@@ -75,7 +75,7 @@ content/
 │   ├── footer.json          # Availability line in the footer
 │   ├── gallery.json         # Gallery images
 │   ├── hero.json            # Hero section, badges and social links
-│   ├── index.json           # Homepage: proof strip, featured research and projects, contact
+│   ├── index.json           # Homepage: proof strip, featured projects, contact
 │   ├── navigation.json      # Menu and footer links
 │   ├── projects.json        # Projects section config
 │   ├── seo.json             # SEO meta tags (title, description, OG)

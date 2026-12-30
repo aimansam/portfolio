@@ -22,6 +22,8 @@ export const NAV = navigation.navigation;
 export const FOOTER = footer.footer;
 export const PROJECTS = projects.projects;
 export const POSTS = blog.blogPreview.items;
+/** The newest Research post. The image is empty when the post has no public one. */
+export const LATEST_FIND = blog.blogPreview.latestFind as { title: string; summary: string; url: string; image: string } | null;
 export const SEO = seo.seo;
 /** Cloudflare Web Analytics; an empty token adds nothing. */
 export const ANALYTICS_TOKEN = sites.analytics.cloudflareWebAnalytics.portfolio;

@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { Arrow, Heading, More, ProjectCard, Words, wrap } from '@/components/parts';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { ABOUT, HERO, HOME, POSTS, PROJECTS } from '@/lib/content';
+import { ABOUT, HERO, HOME, LATEST_FIND, POSTS, PROJECTS } from '@/lib/content';
 import { link, url } from '@/lib/links';
 
 const Hero = () => {
@@ -59,17 +59,19 @@ const About = () => (
 );
 
 const Research = () => {
-  const item = HOME.featuredResearch;
+  if (!LATEST_FIND) return null;
+  const { title, summary, url: href, image } = LATEST_FIND;
+  const { label, hrefLabel } = HOME.featuredResearch;
   return (
     <section aria-labelledby="research-title" className="bg-primary text-primary-foreground">
-      <a {...link(item.href)} className={cn(wrap, 'group grid items-center gap-10 lg:grid-cols-2 lg:gap-16')}>
+      <a {...link(href)} className={cn(wrap, 'group grid items-center gap-10 lg:gap-16', image && 'lg:grid-cols-2')}>
         <div className="flex flex-col items-start gap-6">
-          <Badge className="bg-white px-3 py-1 text-black">{item.label}</Badge>
-          <Words as="h2" id="research-title" className="text-4xl leading-none font-bold tracking-tighter text-pretty md:text-5xl xl:text-6xl">{item.title}</Words>
-          <p className="max-w-xl text-lg leading-relaxed">{item.summary}</p>
-          <span className="flex items-center gap-2 text-lg font-semibold underline-offset-4 group-hover:underline">{item.hrefLabel}<Arrow href={item.href} /></span>
+          <Badge className="bg-white px-3 py-1 text-black">{label}</Badge>
+          <Words as="h2" id="research-title" className={cn('text-4xl leading-none font-bold tracking-tighter text-pretty', image ? 'md:text-5xl xl:text-6xl' : 'max-w-[22ch] md:text-6xl xl:text-8xl')}>{title}</Words>
+          <p className={cn('text-lg leading-relaxed', image ? 'max-w-xl' : 'max-w-3xl md:text-xl md:leading-relaxed')}>{summary}</p>
+          <span className="flex items-center gap-2 text-lg font-semibold underline-offset-4 group-hover:underline">{hrefLabel}<Arrow href={href} /></span>
         </div>
-        <img src={url(item.image)} alt="" width={1121} height={655} loading="lazy" className="rise w-full rounded-2xl" />
+        {image && <img src={image} alt="" loading="lazy" className="rise w-full rounded-2xl" />}
       </a>
     </section>
   );

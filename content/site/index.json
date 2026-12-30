@@ -97,16 +97,6 @@
   },
   "featuredResearch": {
     "label": "Latest find",
-    "title": "Goodnight Steam: exploiting SteamClientService's forgotten symlink handler",
-    "summary": "Any local user can talk to Steam's SYSTEM service and create arbitrary symlinks anywhere on the filesystem. Chain that with a phantom DLL hijack and you get full code execution as NT AUTHORITY\\SYSTEM from a standard user account. Reported to Valve via HackerOne — severity confirmed High (8.8).",
-    "tags": [
-      "Privilege escalation",
-      "Windows",
-      "DLL hijack",
-      "HackerOne"
-    ],
-    "image": "./assets/images/featured/steam-system-shell.webp",
-    "href": "https://pwn.aimansam.my/posts/steam-lpe-symlink-system/",
     "hrefLabel": "Read the writeup"
   },
   "featuredProjects": {

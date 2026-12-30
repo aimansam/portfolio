@@ -95,7 +95,7 @@ Other requests:
 - **Update:** edit the file, add `updated: <date>` to the header, keep `date` and the file name. Commit as `Update: <title>`.
 - **Unpublish:** set `draft: true` or delete the file, then push. Remind the owner that it stays readable in git history.
 - **Links between posts:** use `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
-- The home page's latest posts update by themselves. Change `featuredResearch` in `content/site/index.json` only when asked.
+- The home page's "Latest find" block (newest Research post) and latest posts update by themselves. The owner wants the block to follow the newest post, so do not pin one by hand. It shows a picture when the post has a `cover`, or `preview_image` for an invite-only post.
 - **Invite-only posts:** not in this repo; see [Invite-only (premium) posts](#invite-only-premium-posts).
 
 Keep this simple for the owner: they want to throw in a `.md` and get a post, so do not add required fields or steps to the build. The owner's own guide is [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
@@ -164,7 +164,7 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 |---|---|
 | Name, tagline, intro, hero buttons, badges, social links (menu and footer) | `content/site/hero.json` |
 | "Open to graduate roles." | `availability` in `hero.json` (top of the home page) **and** `copy` in `footer.json` |
-| Home proof strip, featured research, chosen projects, contact block | `content/site/index.json` |
+| Home proof strip, chosen projects, contact block, labels of the "Latest find" block | `content/site/index.json` |
 | About text, skills, "Receipts" | `content/site/about.json` |
 | Certificates | `content/site/certificates.json` |
 | Project cards and filters | `content/site/projects.json` |
@@ -176,7 +176,7 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 | Site addresses, Cloudflare analytics tokens | `content/site/sites.json` |
 | Link hub | `card/index.html`; list any new asset in `scripts/build-card.js` |
 
-The latest posts on the home page come from the generated `blog-preview.json`. From the `blogPreview` block in `index.json`, only the link address is used.
+The "Latest find" block and the latest posts on the home page come from the generated `blog-preview.json`. From the `blogPreview` block in `index.json`, only the link address is used.
 
 Some fields are left over from the old design and show nowhere, so editing them changes nothing: `stats.items` and `contact.actions` in `index.json`, `story` and `certificates` in `about.json`, `links` in `footer.json`, `cta` in `navigation.json` (`set-email.js` still reads it), and the images in `certificates.json`.
 

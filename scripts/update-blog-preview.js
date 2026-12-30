@@ -1,3 +1,4 @@
+/** Writes what the portfolio's home page shows from the blog: the newest Research post and the three latest posts. */
 const fs = require('fs');
 const path = require('path');
 const { BLOG } = require('./lib/sites');
@@ -34,12 +35,23 @@ const previewItems = posts.slice(0, 3).map((post, index) => ({
   accent: index === 0
 }));
 
+// The "Latest find" block. An invite-only post's cover is private; only its preview image is public.
+const find = posts.find((post) => post.categories.includes('Research'));
+const image = find && (find.premium ? find.previewImage : find.cover);
+const latestFind = find ? {
+  title: find.title,
+  summary: find.summary,
+  url: `${BLOG}/posts/${find.slug}/`,
+  image: image ? new URL(image, `${BLOG}/posts/${find.slug}/`).href : ''
+} : null;
+
 fs.writeFileSync(PREVIEW_FILE, `${JSON.stringify({
   blogPreview: {
     heading: 'Writeups',
     intro: 'Writeups from red team labs and CTFs: enumeration, exploitation paths, and the lessons behind them.',
     viewAllHref: `${BLOG}/`,
     viewAllLabel: 'View all posts',
+    latestFind,
     items: previewItems
   }
 }, null, 2)}\n`);
