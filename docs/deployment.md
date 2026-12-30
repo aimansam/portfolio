@@ -85,7 +85,8 @@ leaves them out of the home page, archive, categories, tags, search, feed, sitem
 Add `preview: true` to a premium post's header to also publish a public teaser at
 `https://pwn.aimansam.my/posts/<slug>/` (listed on the blog like a normal post):
 
-- Teaser text is everything before `<!--more-->`; without the marker, the first paragraph is used.
+- `preview_text` sets the teaser text instead of deriving it from the post. Otherwise teaser text is
+  everything before `<!--more-->`; without the marker, the first paragraph is used.
 - `preview_image: shot.png` sets the teaser's cover image and is copied under `/posts/<slug>/`.
   Images used in the teaser text are copied there too; every other image stays under `/members/<slug>/`.
 - The full text is never written to the public page; the teaser ends with a blurred

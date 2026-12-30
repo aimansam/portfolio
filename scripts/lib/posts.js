@@ -150,6 +150,7 @@ function readPost({ file, name, dir }) {
   const cover = (data.cover && typeof data.cover === 'object' ? data.cover.image : data.cover) || data.image || '';
   const rawPreview = data.preview_image ? String(data.preview_image) : '';
   const previewImage = rawPreview && !isRemote(rawPreview) ? decodeURI(rawPreview).replace(/^\.\//, '') : rawPreview;
+  const previewText = data.preview_text ? String(data.preview_text).trim() : '';
   const files = [...new Set([
     ...local,
     ...(cover && !isRemote(cover) ? [cover] : []),
@@ -178,6 +179,7 @@ function readPost({ file, name, dir }) {
       cover,
       ...(data.preview === true ? { preview: true } : {}),
       ...(previewImage ? { previewImage } : {}),
+      ...(previewText ? { previewText } : {}),
       draft: data.draft === true
     }
   };
@@ -231,8 +233,9 @@ function premiumPostFiles({ dir, from, files, body, post }) {
     ...beside.map((name) => [path.join('members', post.slug, name), fs.readFileSync(path.join(from, name))])
   ];
   if (post.preview) {
-    const teaser = teaserBody(body);
+    const teaser = (post.previewText || teaserBody(body)).trim();
     if (!teaser) throw new Error(`${post.rel}: preview is true but the post has no teaser text`);
+    const teaserDescription = teaser.replace(/`([^`]+)`/g, '$1').replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
     const teaserImages = new Set([
       ...(post.previewImage && !isRemote(post.previewImage) ? [post.previewImage] : []),
       ...images(teaser).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''))
@@ -241,7 +244,7 @@ function premiumPostFiles({ dir, from, files, body, post }) {
       title: post.title,
       date: post.date,
       ...(post.updated ? { last_modified_at: post.updated } : {}),
-      description: post.summary,
+      description: teaserDescription || post.summary,
       tags: post.tags,
       categories: post.categories,
       media_subpath: `/posts/${post.slug}/`,
