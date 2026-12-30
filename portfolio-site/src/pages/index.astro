@@ -1,9 +1,9 @@
 ---
 import '@/styles/intro.css';
 import Home from '@/components/home';
-import Base from '@/layouts/Base.astro';
+import Magic from '@/layouts/Magic.astro';
 ---
-<Base path="/">
+<Magic path="/">
   <script is:inline slot="head">
     // The terminal intro (src/scripts/intro.js), once per visit. The class covers the page before first paint.
     try {
@@ -15,7 +15,7 @@ import Base from '@/layouts/Base.astro';
     } catch (e) {}
   </script>
   <Home />
-</Base>
+</Magic>
 <script>
   import { runIntro } from '@/scripts/intro';
   runIntro();

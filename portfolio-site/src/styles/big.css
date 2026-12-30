@@ -1,0 +1,93 @@
+/* The "big text" look, from the modern sections of techwithanirudh/shadcn-portfolio (MIT, see LICENSE-shadcn-portfolio).
+   Motion is CSS; src/scripts/big.ts only marks what has scrolled into view, so nothing is hidden without JavaScript. */
+.big {
+  font-family: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark:has(.big) {
+  --background: #09090b;
+  --card: #18181b;
+  --muted: #27272a;
+  --secondary: #27272a;
+}
+
+/* Words rise out of their own line, one after the other. */
+.words > span {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.words > span > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .words:not(.is-in) > span > span {
+    transform: translateY(110%);
+  }
+
+  .reveal-ready .rise:not(.is-in) {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  .words > span > span {
+    transition: transform 0.75s cubic-bezier(0.33, 1, 0.68, 1) calc(var(--i) * 35ms);
+  }
+
+  .rise {
+    transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  /* The photo drifts and grows as the page scrolls. */
+  @supports (animation-timeline: view()) {
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes parallax {
+  from { transform: translateY(-6%) scale(1.02); }
+  to { transform: translateY(6%) scale(1.3); }
+}
+
+/* Full-screen menu, opened with showModal(): the browser handles Escape and keyboard focus. */
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.6s cubic-bezier(0.76, 0, 0.24, 1), display 0.6s allow-discrete, overlay 0.6s allow-discrete;
+}
+
+.menu[open] {
+  clip-path: inset(0);
+}
+
+@starting-style {
+  .menu[open] {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    transition: none;
+  }
+}
+
+html:has(.menu[open]) {
+  overflow: hidden;
+}
+
+/* While you point at one menu link, the others blur. */
+.menu ul:hover a:not(:hover) {
+  opacity: 0.5;
+  filter: blur(4px);
+}

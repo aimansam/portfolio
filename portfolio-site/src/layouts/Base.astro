@@ -1,9 +1,5 @@
 ---
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
 import '@/styles/global.css';
-import FlickeringGrid from '@/components/flickering-grid';
-import Navbar from '@/components/navbar';
 import { SEO } from '@/lib/content';
 
 interface Props {
@@ -11,6 +7,7 @@ interface Props {
   description?: string;
   /** Address of the page from the site root, such as "/" or "/about.html". */
   path: string;
+  class?: string;
 }
 
 const { title = SEO.title, description = SEO.description, path } = Astro.props;
@@ -61,14 +58,8 @@ const structuredData = {
     </script>
     <slot name="head" />
   </head>
-  <body class="relative min-h-dvh font-sans antialiased">
+  <body class:list={["relative min-h-dvh antialiased", Astro.props.class]}>
     <a href="#main-content" class="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Skip to main content</a>
-    <div class="absolute inset-x-0 top-0 h-[100px] overflow-hidden mask-b-from-0%">
-      <FlickeringGrid client:idle />
-    </div>
-    <div class="relative z-10 mx-auto max-w-2xl px-6 py-12 pb-32 sm:py-24 sm:pb-32">
-      <slot />
-    </div>
-    <Navbar client:load path={path} />
+    <slot />
   </body>
 </html>

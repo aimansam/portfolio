@@ -1,0 +1,27 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@/styles/intro.css';
+import '@/styles/big.css';
+import Big from '@/components/big';
+import Base from '@/layouts/Base.astro';
+---
+<Base path="/" class="big">
+  <script is:inline slot="head">
+    // The terminal intro (src/scripts/intro.js), once per visit. The class covers the page before first paint.
+    try {
+      if (!location.hash && !sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sessionStorage.setItem('intro', '1');
+        document.documentElement.classList.add('fx-boot');
+        setTimeout(function () { document.documentElement.classList.remove('fx-boot'); }, 6000);
+      }
+    } catch (e) {}
+  </script>
+  <Big />
+</Base>
+<script>
+  import { runIntro } from '@/scripts/intro';
+  runIntro();
+</script>
+<script>
+  import '@/scripts/big';
+</script>
