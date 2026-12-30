@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/bricolage-grotesque';
 import '@/styles/global.css';
 import { SEO } from '@/lib/content';
 
@@ -7,10 +8,15 @@ interface Props {
   description?: string;
   /** Address of the page from the site root, such as "/" or "/about.html". */
   path: string;
-  class?: string;
+  /** Picture for link previews, as a full address. */
+  image?: string;
+  imageAlt?: string;
+  /** Title for link previews when it differs from the page title. */
+  shareTitle?: string;
+  index?: boolean;
 }
 
-const { title = SEO.title, description = SEO.description, path } = Astro.props;
+const { title = SEO.title, description = SEO.description, path, image = SEO.image, imageAlt = SEO.imageAlt, shareTitle = title, index = true } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const root = SEO.canonicalUrl;
 const person = { '@id': `${root}#aiman-sam` };
@@ -32,24 +38,25 @@ const structuredData = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={index ? "index, follow" : "noindex"} />
     <meta name="author" content={SEO.personName} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
-    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    {index && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/assets/images/zx10r/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/assets/images/zx10r/favicon-64.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/assets/images/zx10r/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SEO.siteName} />
-    <meta property="og:image" content={SEO.image} />
-    <meta property="og:image:alt" content={SEO.imageAlt} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
     <script is:inline>
+      document.documentElement.classList.add('js');
       // Before first paint: the saved theme, or the one the device uses.
       try {
         var theme = localStorage.getItem('theme');
@@ -58,7 +65,7 @@ const structuredData = {
     </script>
     <slot name="head" />
   </head>
-  <body class:list={["relative min-h-dvh antialiased", Astro.props.class]}>
+  <body class="min-h-dvh font-sans antialiased">
     <a href="#main-content" class="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Skip to main content</a>
     <slot />
   </body>

@@ -6,7 +6,7 @@ import sites from '../content/site/sites.json' with { type: 'json' };
 export default defineConfig({
   site: sites.sites.portfolio,
   outDir: '../dist/portfolio',
-  build: { format: 'file' },
+  build: { format: 'preserve' },
   integrations: [react()],
   devToolbar: { enabled: false },
   vite: { plugins: [tailwindcss()] }

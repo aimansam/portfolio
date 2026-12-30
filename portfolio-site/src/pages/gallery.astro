@@ -1,0 +1,36 @@
+---
+import { PlayIcon } from 'lucide-react';
+import { Filters, PageTitle } from '@/components/parts';
+import Lightbox from '@/components/Lightbox.astro';
+import Page from '@/layouts/Page.astro';
+import { GALLERY } from '@/lib/content';
+import { url } from '@/lib/links';
+---
+<Page
+  path="/gallery.html"
+  title="Gallery | Aiman Sam"
+  description="View Aiman Sam's photography and visual work showcasing security research, homelabs, and technical projects."
+>
+  <PageTitle kicker="Moments" title="Gallery" intro="Competitions, workshops and summits along the way." />
+  <section aria-label="Photos" class="flex flex-col gap-8 px-4 pb-20 md:px-8 lg:pb-32">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <Filters target="photos" label="Photo categories" items={GALLERY.filters} />
+      <p class="text-muted-foreground" aria-live="polite" data-count="photos">{GALLERY.items.length} photos</p>
+    </div>
+    <ul id="photos" class="gap-4 sm:columns-2 lg:columns-3 2xl:columns-4">
+      {GALLERY.items.map((item, i) => (
+        <li data-category={item.category} class="mb-4 break-inside-avoid">
+          <a href={url(item.video ?? item.image!)} data-lightbox data-video={item.video ? '' : undefined} class="group relative block overflow-hidden rounded-2xl bg-muted">
+            <img src={url(item.thumb ?? item.poster!)} alt={item.alt} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" class="w-full transition-transform duration-500 motion-safe:group-hover:scale-105" />
+            {item.video && (
+              <span class="absolute inset-0 flex items-center justify-center">
+                <span class="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground"><PlayIcon aria-hidden className="size-7 fill-current" /></span>
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Lightbox />
+</Page>

@@ -1,0 +1,23 @@
+---
+import { Filters, PageTitle, ProjectCard } from '@/components/parts';
+import Page from '@/layouts/Page.astro';
+import { PROJECTS } from '@/lib/content';
+
+// A filter with nothing in it is left out.
+const filters = PROJECTS.filters.filter(({ id }) => id === 'all' || PROJECTS.items.some(({ category }) => category === id));
+---
+<Page
+  path="/projects.html"
+  title="Projects | Aiman Sam"
+  description="Explore Aiman Sam's security and development projects including enterprise homelabs, USB security research, and wireless audit labs."
+  image={new URL("/assets/images/projects/enterprise-homelab/homelab.webp", Astro.site).href}
+  imageAlt="Enterprise homelab"
+>
+  <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Labs, tools and challenges I have built, from a cyber range platform to a web scanner and live CTF challenges." />
+  <section aria-label="Projects" class="flex flex-col gap-8 px-4 pb-20 md:px-8 lg:pb-32">
+    <Filters target="project-list" label="Project categories" items={filters} />
+    <ul id="project-list" class="grid gap-4 md:grid-cols-2">
+      {PROJECTS.items.map((project) => <ProjectCard project={project} full />)}
+    </ul>
+  </section>
+</Page>

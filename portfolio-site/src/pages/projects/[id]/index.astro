@@ -1,0 +1,26 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import CaseStudy from '@/components/case-study';
+import Lightbox from '@/components/Lightbox.astro';
+import Page from '@/layouts/Page.astro';
+import { STUDIES } from '@/lib/projects';
+import { url } from '@/lib/links';
+
+export const getStaticPaths = () => STUDIES.map((study, i) => ({
+  params: { id: study.id },
+  props: { study, next: STUDIES[(i + 1) % STUDIES.length] }
+}));
+
+const { study, next } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+---
+<Page
+  path={`/projects/${study.id}/`}
+  title={`${study.title} | zx10r`}
+  shareTitle={`${study.title} | Aiman Sam`}
+  description={study.description}
+  image={new URL(url(study.headerImage), Astro.site).href}
+  imageAlt={study.title}
+>
+  <CaseStudy study={study} next={next} />
+  {(study.sections.some(({ figure }) => figure) || !!study.gallery?.length) && <Lightbox />}
+</Page>

@@ -3,10 +3,6 @@ html.fx-boot {
   overflow: hidden;
 }
 
-html.fx-boot .blur-fade {
-  animation-play-state: paused;
-}
-
 html.fx-boot::before {
   content: "";
   position: fixed;

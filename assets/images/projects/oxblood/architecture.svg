@@ -109,5 +109,5 @@
 <text class="n" style="--d:2.52s" x="887" y="449" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5c5c5c">clean snapshots</text>
 <path class="a" pathLength="1" style="--d:2.60s" d="M887 159 V205" fill="none" stroke="#141414" stroke-width="2"/>
 <path class="h" style="--d:2.60s" d="M887 159 V205" fill="none" stroke="none" stroke-width="2" marker-end="url(#a)"/>
-<g class="pkt" style="--d:3.00s;--t:5s;offset-path:path('M105 245 H205 V127 H887 V330')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#d9291c"/></g>
+<g class="pkt" style="--d:3.00s;--t:5s;offset-path:path('M105 245 H205 V127 H887 V330')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#e10600"/></g>
 </svg>

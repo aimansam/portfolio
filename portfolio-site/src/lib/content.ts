@@ -1,14 +1,20 @@
-/** The JSON content. Edit the text in content/, not here. Do not import this from a component that runs in the browser: it would ship every file. */
+/** The JSON content. Edit the text in content/, not here. */
 import about from '@content/site/about.json';
 import hero from '@content/site/hero.json';
 import home from '@content/site/index.json';
 import footer from '@content/site/footer.json';
 import navigation from '@content/site/navigation.json';
 import projects from '@content/site/projects.json';
+import certificates from '@content/site/certificates.json';
+import gallery from '@content/site/gallery.json';
 import blog from '@content/site/blog-preview.json';
 import seo from '@content/site/seo.json';
 
 export const ABOUT = about.about;
+export const SKILLS = about.skills;
+export const STATS = about.stats;
+export const CERTIFICATES = certificates.certificates;
+export const GALLERY = gallery.gallery;
 export const HERO = hero.hero;
 export const HOME = home;
 export const NAV = navigation.navigation;

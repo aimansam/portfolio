@@ -85,5 +85,5 @@
 <path class="a" pathLength="1" style="--d:1.62s" d="M377 324 V420 H867 V324" fill="none" stroke="#141414" stroke-width="2"/>
 <path class="h" style="--d:1.62s" d="M377 324 V420 H867 V324" fill="none" stroke="none" stroke-width="2" marker-end="url(#a)"/>
 <text class="n" style="--d:1.72s" x="622" y="437" text-anchor="middle" font-size="13" font-weight="700" fill="#5c5c5c">Next round: reset the range, then start again</text>
-<g class="pkt" style="--d:2.22s;--t:8s;offset-path:path('M132 92 H867 V272 H377 V420 H867 V272')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#d9291c"/></g>
+<g class="pkt" style="--d:2.22s;--t:8s;offset-path:path('M132 92 H867 V272 H377 V420 H867 V272')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#e10600"/></g>
 </svg>

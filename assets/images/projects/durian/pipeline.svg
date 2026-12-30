@@ -49,5 +49,5 @@
 <text x="502" y="227" text-anchor="middle" font-size="14" font-weight="800" fill="#141414">Session and authentication handling</text><text x="502" y="246" text-anchor="middle" font-size="12.5" font-weight="500" fill="#5c5c5c">cookies carry through the crawl and every check</text>
 </g>
 <path class="n" style="--d:0.92s" d="M330 205 V156 M625 205 V176" stroke="#141414" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
-<g class="pkt" style="--d:1.32s;--t:4s;offset-path:path('M105 113 H898')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#d9291c"/></g>
+<g class="pkt" style="--d:1.32s;--t:4s;offset-path:path('M105 113 H898')"><circle r="10" fill="#ffffff" fill-opacity=".85"/><circle r="6.5" fill="#e10600"/></g>
 </svg>

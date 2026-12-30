@@ -1,174 +1,158 @@
-import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react';
+import { BugIcon } from 'lucide-react';
 import { cn } from 'cn';
-import type { CSSProperties, ReactNode } from 'react';
+import { Arrow, Heading, More, ProjectCard, Words, wrap } from '@/components/parts';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { FOOTER, HERO, HOME, POSTS, PROJECTS } from '@/lib/content';
-import { isExternal, link, url } from '@/lib/links';
+import { ABOUT, HERO, HOME, POSTS, PROJECTS } from '@/lib/content';
+import { link, url } from '@/lib/links';
 
-/** Place in the entrance order. */
-const step = (i: number) => ({ '--i': i }) as CSSProperties;
-
-const Arrow = ({ href, className }: { href: string; className?: string }) => {
-  const Icon = isExternal(href) ? ArrowUpRightIcon : ArrowRightIcon;
-  return <Icon aria-hidden className={cn('size-4 shrink-0', className)} />;
+const Hero = () => {
+  // "0 day collector": the last word goes on the second line, after the badge.
+  const words = HERO.tagline.split(' ');
+  const last = words.pop();
+  return (
+    <section>
+      <div className="flex min-h-[62dvh] flex-col items-center justify-center px-4 pt-24 pb-12 md:min-h-[68dvh]">
+        <div className="flex flex-col gap-6 md:gap-8">
+          <h1 className="text-lg font-medium text-muted-foreground md:text-2xl">{HERO.title}</h1>
+          <p className="text-[clamp(3.25rem,13.5vw,11rem)] leading-[0.95] font-light tracking-tight">
+            {words.join(' ')}
+            <span className="flex items-center gap-[0.18em]">
+              <span aria-hidden className="flex h-[0.78em] w-[1.15em] shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#ff4a3d] from-30% to-[#a80500] text-white">
+                <BugIcon className="size-[0.48em]" strokeWidth={1.75} />
+              </span>
+              {last}
+            </span>
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+            <p className="text-lg text-muted-foreground md:text-2xl">{HERO.intro}<br />{HERO.availability}</p>
+            <div className="flex gap-2">
+              <a {...link(HERO.primaryAction.href)} className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>{HERO.primaryAction.label}</a>
+              <a href={url(HERO.secondaryAction.href)} download={HERO.secondaryAction.download} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'rounded-full')}>{HERO.secondaryAction.label}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figure className="relative aspect-square w-full overflow-hidden md:aspect-2/1">
+        <img
+          src="/assets/images/me/aimansamwinner.webp"
+          srcSet="/assets/images/me/aimansamwinner-720.webp 720w, /assets/images/me/aimansamwinner.webp 1600w"
+          sizes="100vw"
+          alt="Aiman Sam at the UM Cybersecurity Summit"
+          width={1600}
+          height={1600}
+          fetchPriority="high"
+          className="parallax size-full object-cover object-[50%_46%]"
+        />
+        <figcaption className="absolute bottom-4 left-4 rounded-full bg-black/70 px-4 py-2 text-sm text-white md:bottom-8 md:left-8 md:text-base">UM Cybersecurity Summit 2026 · 1st Runner Up</figcaption>
+      </figure>
+    </section>
+  );
 };
 
-const Section = ({ id, i, title, more, children }: { id: string; i: number; title: string; more?: { href: string; label: string }; children: ReactNode }) => (
-  <section id={id} aria-labelledby={`${id}-title`} className="blur-fade flex flex-col gap-6" style={step(i)}>
-    <div className="flex items-baseline justify-between gap-4">
-      <h2 id={`${id}-title`} className="text-xl font-bold">{title}</h2>
-      {more && (
-        <a {...link(more.href)} className="group flex items-center gap-1 text-sm font-medium text-brand underline-offset-4 hover:underline">
-          {more.label}
-          <Arrow href={more.href} />
-        </a>
-      )}
-    </div>
-    {children}
-  </section>
-);
-
-const Hero = () => (
-  <section id="hero" className="flex flex-col gap-6">
-    <div className="flex flex-col justify-between gap-x-2 gap-y-6 md:flex-row">
-      <div className="order-2 flex flex-col gap-2 md:order-1">
-        <h1 className="blur-fade text-4xl font-semibold tracking-tighter lg:text-5xl">{HERO.title}</h1>
-        <p className="blur-fade font-mono text-sm font-medium text-brand" style={step(1)}>{HERO.tagline}</p>
-        <p className="blur-fade max-w-[600px] text-muted-foreground md:text-lg lg:text-xl" style={step(1)}>{HERO.intro}</p>
-      </div>
-      <div className="blur-fade order-1 size-24 shrink-0 overflow-hidden rounded-full border shadow-lg ring-4 ring-muted md:order-2 md:size-32">
-        {/* The photo shows the whole stage, so zoom in on the person. */}
-        <img
-          src="/assets/images/me/aimansamwinner-720.webp"
-          alt="Aiman Sam at the UM Cybersecurity Summit"
-          width={720}
-          height={720}
-          fetchPriority="high"
-          className="size-full origin-[49%_42%] scale-170"
-        />
-      </div>
-    </div>
-    <div className="blur-fade flex flex-wrap items-center gap-x-6 gap-y-4" style={step(2)}>
-      <div className="flex gap-2">
-        <a {...link(HERO.primaryAction.href)} className={buttonVariants()}>{HERO.primaryAction.label}</a>
-        <a href={url(HERO.secondaryAction.href)} download={HERO.secondaryAction.download} className={buttonVariants({ variant: 'outline' })}>
-          {HERO.secondaryAction.label}
-        </a>
-      </div>
-      <ul className="flex gap-1" aria-label="Social and contact links">
-        {HERO.socialLinks.map(({ href, label, icon }) => (
-          <li key={href}>
-            <a {...link(href)} aria-label={label} title={label} className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'text-muted-foreground' })}>
-              {/* A mask gives every logo the text colour, in light and dark. */}
-              <span aria-hidden className="size-5 bg-current mask-contain mask-center mask-no-repeat" style={{ maskImage: `url(${url(icon)})` }} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <p className="blur-fade flex items-center gap-2 text-sm text-muted-foreground" style={step(3)}>
-      <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
-      {HERO.availability}
-    </p>
+const About = () => (
+  <section aria-labelledby="about-title" className={cn(wrap, 'flex flex-col gap-8')}>
+    <Heading id="about-title" className="max-w-[12ch]">{ABOUT.title}</Heading>
+    <Words className="max-w-3xl text-xl leading-relaxed text-muted-foreground md:text-2xl md:leading-relaxed">{ABOUT.intro}</Words>
+    <div><More href="./about.html" label="About" /></div>
   </section>
 );
 
 const Research = () => {
   const item = HOME.featuredResearch;
   return (
-    <section id="research" aria-labelledby="research-title" className="blur-fade" style={step(4)}>
-      <article className="group relative overflow-hidden rounded-xl border transition-shadow hover:ring-2 hover:ring-muted">
-        <img src={url(item.image)} alt="" width={1121} height={655} className="w-full border-b bg-black" />
-        <div className="flex flex-col items-start gap-3 p-6">
-          <Badge className="rounded-xl px-3 py-1">{item.label}</Badge>
-          <h2 id="research-title" className="text-xl font-bold tracking-tight text-pretty sm:text-2xl">
-            <a {...link(item.href)} className="after:absolute after:inset-0">{item.title}</a>
-          </h2>
-          <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{item.summary}</p>
-          <Tags items={item.tags} />
-          <span className="flex items-center gap-1 text-sm font-medium text-brand group-hover:underline">
-            {item.hrefLabel}
-            <Arrow href={item.href} />
-          </span>
+    <section aria-labelledby="research-title" className="bg-primary text-primary-foreground">
+      <a {...link(item.href)} className={cn(wrap, 'group grid items-center gap-10 lg:grid-cols-2 lg:gap-16')}>
+        <div className="flex flex-col items-start gap-6">
+          <Badge className="bg-white px-3 py-1 text-black">{item.label}</Badge>
+          <Words as="h2" id="research-title" className="text-4xl leading-none font-bold tracking-tighter text-pretty md:text-5xl xl:text-6xl">{item.title}</Words>
+          <p className="max-w-xl text-lg leading-relaxed">{item.summary}</p>
+          <span className="flex items-center gap-2 text-lg font-semibold underline-offset-4 group-hover:underline">{item.hrefLabel}<Arrow href={item.href} /></span>
         </div>
-      </article>
+        <img src={url(item.image)} alt="" width={1121} height={655} loading="lazy" className="rise w-full rounded-2xl" />
+      </a>
     </section>
   );
 };
 
-const Tags = ({ items }: { items: string[] }) => (
-  <ul className="flex flex-wrap gap-1">
-    {items.map((tag) => (
-      <li key={tag}><Badge variant="outline" className="h-6 rounded-md text-[11px]">{tag}</Badge></li>
-    ))}
-  </ul>
-);
-
 const Highlights = () => (
-  <Section id="highlights" i={5} title={HOME.stats.heading}>
-    <dl className="divide-y rounded-xl border">
+  <section aria-labelledby="highlights-title" className={cn(wrap, 'flex flex-col gap-12')}>
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <Heading id="highlights-title">{HOME.stats.heading}</Heading>
+      <div className="flex flex-wrap items-center gap-4">
+        {HERO.badges.map(({ href, image, alt, width, height }) => (
+          <a key={href} {...link(href)}><img src={url(image)} alt={alt} width={width} height={height} loading="lazy" className="h-12 w-auto" /></a>
+        ))}
+      </div>
+    </div>
+    <dl className="border-t">
       {HOME.proof.items.map(({ value, label }) => (
-        <div key={value} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-4 px-5 py-3.5">
-          <dt className="font-bold text-brand tabular-nums">{value}</dt>
-          <dd className="text-sm text-muted-foreground">{label}</dd>
+        <div key={value} className="rise flex flex-col justify-between gap-1 border-b py-6 md:flex-row md:items-baseline">
+          <dt className="text-5xl font-bold tracking-tighter text-brand md:text-7xl">{value}</dt>
+          <dd className="text-lg text-muted-foreground md:text-right md:text-xl">{label}</dd>
         </div>
       ))}
     </dl>
-  </Section>
+  </section>
 );
 
 const Projects = () => {
   const { heading, ids, viewAllHref, viewAllLabel } = HOME.featuredProjects;
   const items = ids.map((id) => PROJECTS.items.find((project) => project.id === id)).filter((project) => project !== undefined);
   return (
-    <Section id="projects" i={6} title={heading} more={{ href: viewAllHref, label: viewAllLabel }}>
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {items.map((project) => (
-          <li key={project.id} className="relative flex flex-col overflow-hidden rounded-xl border transition-shadow hover:ring-2 hover:ring-muted">
-            <img src={url(project.image)} alt="" loading="lazy" decoding="async" className={cn('aspect-[1200/742] w-full border-b', project.imageBackground ? 'object-contain' : 'object-cover')} style={{ background: project.imageBackground }} />
-            <div className="flex flex-1 flex-col gap-3 p-5">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-balance">
-                  <a {...link(project.href)} className="after:absolute after:inset-0">{project.title}</a>
-                </h3>
-                <Arrow href={project.href} className="mt-1 text-muted-foreground" />
-              </div>
-              <p className="flex-1 text-sm leading-relaxed text-pretty text-muted-foreground">{project.summary}</p>
-              <Tags items={project.tools} />
-            </div>
-          </li>
-        ))}
+    <section aria-labelledby="projects-title" className={cn(wrap, 'flex flex-col gap-12')}>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <Heading id="projects-title">{heading}</Heading>
+        <More href={viewAllHref} label={viewAllLabel} />
+      </div>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {items.map((project) => <ProjectCard key={project.id} project={project} />)}
       </ul>
-    </Section>
+    </section>
   );
 };
 
 const Posts = () => (
-  <Section id="posts" i={7} title={HOME.latestPosts.heading} more={{ href: HOME.blogPreview.viewAllHref, label: HOME.latestPosts.viewAllLabel }}>
-    <ul className="flex flex-col gap-6">
+  <section aria-labelledby="posts-title" className={cn(wrap, 'flex flex-col gap-12')}>
+    <div className="flex flex-wrap items-end justify-between gap-6">
+      <Heading id="posts-title" className="max-w-[10ch]">{HOME.latestPosts.heading}</Heading>
+      <More href={HOME.blogPreview.viewAllHref} label={HOME.latestPosts.viewAllLabel} />
+    </div>
+    <ul className="border-t">
       {POSTS.map((post) => (
-        <li key={post.url} className="group relative flex flex-col gap-1">
-          <time className="text-xs text-muted-foreground tabular-nums">{post.date}</time>
-          <h3 className="font-semibold text-balance">
-            <a {...link(post.url)} className="underline-offset-4 group-hover:underline after:absolute after:inset-0">{post.title}</a>
-          </h3>
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{post.description}</p>
+        <li key={post.url} className="rise group relative grid gap-x-10 gap-y-2 border-b py-8 lg:grid-cols-[12rem_1fr_auto]">
+          <time className="text-muted-foreground lg:pt-1.5">{post.date}</time>
+          <div className="flex max-w-3xl flex-col gap-2">
+            <h3 className="text-2xl leading-tight font-bold tracking-tight text-balance transition-colors group-hover:text-brand md:text-3xl">
+              <a {...link(post.url)} className="after:absolute after:inset-0">{post.title}</a>
+            </h3>
+            <p className="line-clamp-2 text-muted-foreground">{post.description}</p>
+          </div>
+          <Arrow href={post.url} className="hidden size-8 text-muted-foreground transition-colors group-hover:text-brand lg:block" />
         </li>
       ))}
     </ul>
-  </Section>
+  </section>
+);
+
+const Contact = () => (
+  <section aria-labelledby="contact-title" className={cn(wrap, 'flex flex-col items-start gap-6')}>
+    <Heading id="contact-title">{HOME.contact.title}</Heading>
+    <Words className="max-w-2xl text-xl text-muted-foreground md:text-2xl">{HOME.contact.text}</Words>
+    <a href={`mailto:${HOME.contact.email}`} className="text-[clamp(1.25rem,5.2vw,4rem)] font-bold tracking-tighter text-brand underline-offset-8 hover:underline">{HOME.contact.email}</a>
+  </section>
 );
 
 export default function Home() {
   return (
-    <main id="main-content" className="flex flex-col gap-14">
+    <>
       <Hero />
+      <About />
       <Research />
       <Highlights />
       <Projects />
       <Posts />
-      <footer className="border-t pt-6 text-sm text-muted-foreground">{FOOTER.copy}</footer>
-    </main>
+      <Contact />
+    </>
   );
 }

@@ -1,0 +1,18 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { Footer, Header } from '@/components/parts';
+import Base from '@/layouts/Base.astro';
+
+type Props = ComponentProps<typeof Base>;
+---
+<Base {...Astro.props}>
+  <slot name="head" slot="head" />
+  <Header path={Astro.props.path} />
+  <main id="main-content">
+    <slot />
+  </main>
+  <Footer />
+</Base>
+<script>
+  import '@/scripts/site';
+</script>

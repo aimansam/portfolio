@@ -1,0 +1,14 @@
+---
+import { More, PageTitle } from '@/components/parts';
+import Page from '@/layouts/Page.astro';
+import sites from '@content/site/sites.json';
+---
+<Page path="/404.html" title="Page not found | Aiman Sam" index={false}>
+  <PageTitle kicker="Error 404" title="That page doesn't exist." intro="The link may be old or mistyped. Try one of these instead." />
+  <nav aria-label="Helpful links" class="flex flex-wrap gap-3 px-4 pb-20 md:px-8 lg:pb-32">
+    <More href="/" label="Home" />
+    <More href="./projects.html" label="Projects" />
+    <More href={`${sites.sites.blog}/`} label="Pwn Diary" />
+    <More href="./gallery.html" label="Gallery" />
+  </nav>
+</Page>

@@ -1,0 +1,13 @@
+---
+import About from '@/components/about';
+import Page from '@/layouts/Page.astro';
+---
+<Page
+  path="/about.html"
+  title="About | Aiman Sam"
+  description="Learn about Aiman Sam's background, skills, certifications, and experience in penetration testing and web development."
+  image={new URL("/assets/images/me/aimansamformal.webp", Astro.site).href}
+  imageAlt="Aiman Sam"
+>
+  <About />
+</Page>
