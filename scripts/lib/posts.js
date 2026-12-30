@@ -235,6 +235,7 @@ function premiumPostFiles({ dir, from, files, body, post }) {
   if (post.preview) {
     const teaser = (post.previewText || teaserBody(body)).trim();
     if (!teaser) throw new Error(`${post.rel}: preview is true but the post has no teaser text`);
+    const teaserDescription = teaser.replace(/`([^`]+)`/g, '$1').replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
     const teaserImages = new Set([
       ...(post.previewImage && !isRemote(post.previewImage) ? [post.previewImage] : []),
       ...images(teaser).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''))
@@ -243,6 +244,7 @@ function premiumPostFiles({ dir, from, files, body, post }) {
       title: post.title,
       date: post.date,
       ...(post.updated ? { last_modified_at: post.updated } : {}),
+      description: teaserDescription || post.summary,
       tags: post.tags,
       categories: post.categories,
       media_subpath: `/posts/${post.slug}/`,
