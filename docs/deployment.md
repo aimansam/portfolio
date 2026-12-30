@@ -82,6 +82,15 @@ leaves them out of the home page, archive, categories, tags, search, feed, sitem
    `/members/` are publicly reachable. The blog's `_headers` marks `/members/*` `noindex` and
    `private, no-store`, but Access is what enforces the gate.
 
+Add `preview: true` to a premium post's header to also publish a public teaser at
+`https://pwn.aimansam.my/posts/<slug>/` (listed on the blog like a normal post):
+
+- Teaser text is everything before `<!--more-->`; without the marker, the first paragraph is used.
+- `preview_image: shot.png` sets the teaser's cover image and is copied under `/posts/<slug>/`.
+  Images used in the teaser text are copied there too; every other image stays under `/members/<slug>/`.
+- The full text is never written to the public page; the teaser ends with a blurred
+  "Members only" block linking to `/members/<slug>/`. Omit `preview` to keep a post hidden.
+
 For a local check, put a test post in `content/blog/premium/` (git-ignored), run
 `npm run preview`, and open `http://localhost:4000/members/<slug>/`. The production build only sees
 the private source in CI.

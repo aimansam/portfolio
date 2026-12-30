@@ -76,6 +76,17 @@ const deriveSummary = (markdown) => {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[.,;:\s]+$/, '')}…`;
 };
 
+// Public preview for a members post: everything before <!--more-->, or the first paragraph.
+const teaserBody = (markdown) => {
+  const marker = /(?:^|\n)[ \t]*<!--\s*more\s*-->[ \t]*(?:\n|$)/i.exec(markdown);
+  if (marker) {
+    const before = markdown.slice(0, marker.index).trim();
+    if (before) return before;
+  }
+  return markdown.trim().split(/\n{2,}/).map((block) => block.trim())
+    .find((block) => block && !/^#{1,6}\s/.test(block) && !/^<!--/.test(block)) || '';
+};
+
 // The same moment written in Malaysia time, so the post shows the right calendar day.
 const malaysiaTime = (value) => new Date(new Date(value).getTime() + 8 * 3600 * 1000).toISOString().replace(/\.\d+Z$/, '+08:00');
 
@@ -137,7 +148,13 @@ function readPost({ file, name, dir }) {
   const from = dir || path.dirname(file);
   const local = images(body).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''));
   const cover = (data.cover && typeof data.cover === 'object' ? data.cover.image : data.cover) || data.image || '';
-  const files = [...new Set([...local, ...(cover && !isRemote(cover) ? [cover] : [])])];
+  const rawPreview = data.preview_image ? String(data.preview_image) : '';
+  const previewImage = rawPreview && !isRemote(rawPreview) ? decodeURI(rawPreview).replace(/^\.\//, '') : rawPreview;
+  const files = [...new Set([
+    ...local,
+    ...(cover && !isRemote(cover) ? [cover] : []),
+    ...(previewImage && !isRemote(previewImage) ? [previewImage] : [])
+  ])];
   files.forEach((image) => {
     if (!path.resolve(from, image).startsWith(from + path.sep)) throw new Error(`${rel}: image "${image}" is outside the post's folder`);
     if (!fs.existsSync(path.join(from, image))) throw new Error(`${rel}: image "${image}" not found next to the post`);
@@ -159,6 +176,8 @@ function readPost({ file, name, dir }) {
       tags: [...new Set(list(data.tags).map(slugify).filter(Boolean))],
       categories: list(data.categories || data.category).length ? list(data.categories || data.category) : ['Research'],
       cover,
+      ...(data.preview === true ? { preview: true } : {}),
+      ...(previewImage ? { previewImage } : {}),
       draft: data.draft === true
     }
   };
@@ -207,10 +226,36 @@ function premiumPostFiles({ dir, from, files, body, post }) {
     ...(post.cover ? { image: post.cover } : {}),
     ...(/^\s*(?:`{3,}|~{3,})\s*mermaid\b/m.test(body) ? { mermaid: true } : {})
   };
-  return [
+  const outputs = [
     [`_premium/${post.slug}.md`, Buffer.from(`---\n${JSON.stringify(header, null, 2)}\n---\n\n${hiddenText(body)}\n`)],
     ...beside.map((name) => [path.join('members', post.slug, name), fs.readFileSync(path.join(from, name))])
   ];
+  if (post.preview) {
+    const teaser = teaserBody(body);
+    if (!teaser) throw new Error(`${post.rel}: preview is true but the post has no teaser text`);
+    const teaserImages = new Set([
+      ...(post.previewImage && !isRemote(post.previewImage) ? [post.previewImage] : []),
+      ...images(teaser).filter(({ image }) => !isRemote(image)).map(({ image }) => decodeURI(image).replace(/^\.\//, ''))
+    ]);
+    const teaserHeader = {
+      title: post.title,
+      date: post.date,
+      ...(post.updated ? { last_modified_at: post.updated } : {}),
+      description: post.summary,
+      tags: post.tags,
+      categories: post.categories,
+      media_subpath: `/posts/${post.slug}/`,
+      permalink: `/posts/${post.slug}/`,
+      layout: 'premium-teaser',
+      ...(post.previewImage ? { image: post.previewImage } : {}),
+      ...(/^\s*(?:`{3,}|~{3,})\s*mermaid\b/m.test(teaser) ? { mermaid: true } : {})
+    };
+    outputs.push(
+      [`_posts/${malaysiaTime(post.date).slice(0, 10)}-${post.slug}.md`, Buffer.from(`---\n${JSON.stringify(teaserHeader, null, 2)}\n---\n\n${hiddenText(teaser)}\n`)],
+      ...[...teaserImages].map((name) => [path.join('posts', post.slug, name), fs.readFileSync(path.join(from, name))])
+    );
+  }
+  return outputs;
 }
 
 // Only touches files that differ: the preview server is watching the folder.

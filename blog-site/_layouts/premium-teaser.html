@@ -1,0 +1,47 @@
+---
+layout: post
+---
+
+{{ content }}
+
+<div class="premium-lock">
+  <div class="premium-lock-blur" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="premium-lock-cta">
+    <p><strong>Members only.</strong> The rest of this post is available to invited members.</p>
+    <a class="btn btn-outline-primary" href="{{ '/members/' | append: page.slug | append: '/' | relative_url }}">Sign in to read the full post</a>
+  </div>
+</div>
+
+<style>
+  .premium-lock {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.3);
+  }
+  .premium-lock-blur {
+    display: grid;
+    gap: 0.55rem;
+    margin-bottom: 1.25rem;
+  }
+  .premium-lock-blur span {
+    display: block;
+    height: 0.8rem;
+    border-radius: 4px;
+    background: currentColor;
+    opacity: 0.16;
+    filter: blur(4px);
+  }
+  .premium-lock-blur span:nth-child(1) { width: 96%; }
+  .premium-lock-blur span:nth-child(2) { width: 88%; }
+  .premium-lock-blur span:nth-child(3) { width: 92%; }
+  .premium-lock-blur span:nth-child(4) { width: 76%; }
+  .premium-lock-blur span:nth-child(5) { width: 84%; }
+  .premium-lock-cta { text-align: center; }
+  .premium-lock-cta p { margin-bottom: 0.75rem; }
+</style>
