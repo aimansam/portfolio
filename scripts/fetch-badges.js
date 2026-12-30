@@ -1,6 +1,6 @@
 /**
- * Saves the TryHackMe profile badge next to the site, so visitors load it from here instead of from
- * another company.
+ * Saves the TryHackMe and Hack The Box profile badges next to the site, so visitors load them from
+ * here instead of from two other companies (one of them sets a tracking cookie).
  *
  * It only runs when FETCH_BADGES=1 (the GitHub workflow and the Docker build set it), so a local
  * `npm run build` never touches the committed snapshot. If a download fails, the snapshot stays.
@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 
 const BADGES = [
-  { file: 'assets/images/badges/tryhackme.png', url: 'https://tryhackme-badges.s3.amazonaws.com/zx10r.png' }
+  { file: 'assets/images/badges/tryhackme.png', url: 'https://tryhackme-badges.s3.amazonaws.com/zx10r.png' },
+  { file: 'assets/images/badges/hackthebox.png', url: 'https://www.hackthebox.com/badge/image/2188751' }
 ];
 
 async function main() {

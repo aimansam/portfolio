@@ -99,23 +99,11 @@ export const Header = ({ path }: { path: string }) => (
     <header className={cn(bar, 'fixed inset-x-0 top-0 z-30 bg-background/80 backdrop-blur-md')}>
       <a href="/" className="text-lg font-bold">{NAV.brand.label}<span className="text-brand">_</span></a>
       <div className="flex items-center gap-3 md:gap-5">
-        <nav aria-label="Primary navigation" className="hidden lg:block">
-          <ul className="flex gap-7">
-            {NAV.items.map(({ href, label }) => (
-              <li key={href}>
-                <a {...link(href)} aria-current={current(href, path)} className="flex items-center gap-1 font-medium underline-offset-8 transition-colors hover:text-brand aria-[current]:text-brand">
-                  {label}
-                  {isExternal(href) && <ArrowUpRightIcon aria-hidden className="size-4" />}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
         <button type="button" data-theme-toggle aria-label="Switch between light and dark" className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'cursor-pointer')}>
           <SunIcon className="dark:hidden" />
           <MoonIcon className="hidden dark:block" />
         </button>
-        <button type="button" data-menu-open aria-haspopup="dialog" className={cn(menuButton, 'lg:hidden')}>
+        <button type="button" data-menu-open aria-haspopup="dialog" className={menuButton}>
           Menu
           <span aria-hidden className="flex w-6 flex-col gap-1.5"><span className="h-0.5 bg-current" /><span className="h-0.5 bg-current" /></span>
         </button>
