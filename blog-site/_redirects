@@ -22,3 +22,7 @@
 /categories/:name/page/1/ /categories/:name/ 301
 /tags/page/:number/ /tags/ 301
 /tags/:name/page/1/ /tags/:name/ 301
+
+# Post renamed from razerblood to razorblood.
+/posts/razerblood /posts/razorblood/ 301
+/posts/razerblood/ /posts/razorblood/ 301
