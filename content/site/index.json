@@ -68,28 +68,6 @@
         ],
         "url": "https://pwn.aimansam.my/posts/monster-corporate/",
         "accent": true
-      },
-      {
-        "title": "Active Directory Lab Notes: Enumeration, Trust Paths, and Privilege Escalation",
-        "description": "Notes from building and attacking an Active Directory lab, focused on domain enumeration, trust paths, and escalation patterns.",
-        "date": "May 9, 2026",
-        "tags": [
-          "active-directory",
-          "windows"
-        ],
-        "url": "https://pwn.aimansam.my/posts/active-directory-lab-notes/",
-        "accent": false
-      },
-      {
-        "title": "A Practical Web Exploitation Workflow for CTFs and Labs",
-        "description": "A disciplined web testing workflow for mapping application behavior, finding logic flaws, and proving impact cleanly.",
-        "date": "May 9, 2026",
-        "tags": [
-          "web",
-          "ctf"
-        ],
-        "url": "https://pwn.aimansam.my/posts/web-exploitation-workflow/",
-        "accent": false
       }
     ]
   },
