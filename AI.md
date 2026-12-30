@@ -97,6 +97,8 @@ Other requests:
 - **Links between posts:** use `/posts/<slug>/`. `/blog/posts/...` is the old address and returns 404 on the blog.
 - The home page's latest posts update by themselves. Change `featuredResearch` in `content/site/index.json` only when asked.
 
+- **Invite-only posts:** they live in the private repo (see [docs/deployment.md](docs/deployment.md#invite-only-posts)), never in `content/blog/posts`. The build renders them at `/members/<slug>/` behind Cloudflare Access and leaves them out of `posts.json` and public listings. For local checks use the git-ignored `content/blog/premium/` folder; do not commit anything there.
+
 Keep this simple for the owner: they want to throw in a `.md` and get a post, so do not add required fields or steps to the build. The owner's own guide is [docs/blog-posting-guide.md](docs/blog-posting-guide.md).
 
 ## Commands

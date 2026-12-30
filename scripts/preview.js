@@ -4,7 +4,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { preparePosts, POSTS_DIR, SITE_DIR, JEKYLL_DIR } = require('./lib/posts');
+const { preparePosts, POSTS_DIR, PREMIUM_DIR, SITE_DIR, JEKYLL_DIR } = require('./lib/posts');
 const { jekyll } = require('./lib/jekyll');
 const { ROOT } = require('./lib/sites');
 
@@ -37,7 +37,7 @@ server.on('exit', (code) => process.exit(code ?? 0));
 ['SIGINT', 'SIGTERM'].forEach((signal) => process.on(signal, () => server.kill('SIGINT')));
 
 let timer;
-[POSTS_DIR, SITE_DIR].forEach((dir) => fs.watch(dir, { recursive: true }, () => {
+[POSTS_DIR, SITE_DIR, PREMIUM_DIR].filter((dir) => fs.existsSync(dir)).forEach((dir) => fs.watch(dir, { recursive: true }, () => {
   clearTimeout(timer);
   timer = setTimeout(prepare, 300);
 }));

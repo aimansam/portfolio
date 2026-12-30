@@ -15,6 +15,10 @@ const YAML = require('yaml');
 
 const ROOT = path.join(__dirname, '../..');
 const POSTS_DIR = path.join(ROOT, 'content/blog/posts');
+// Invite-only posts are not in this public repo; CI checks the private source out here.
+const PREMIUM_DIR = process.env.PREMIUM_POSTS_DIR
+  ? path.resolve(ROOT, process.env.PREMIUM_POSTS_DIR)
+  : path.join(ROOT, 'content/blog/premium');
 const SITE_DIR = path.join(ROOT, 'blog-site');
 // What Jekyll reads: blog-site/ plus the prepared posts.
 const JEKYLL_DIR = path.join(ROOT, 'dist/blog-src');
@@ -187,6 +191,28 @@ function postFiles({ dir, from, files, body, post }) {
   ];
 }
 
+/** Members posts are a Jekyll collection at /members/<slug>/ and stay out of public listings. */
+function premiumPostFiles({ dir, from, files, body, post }) {
+  const beside = dir ? listFiles(dir).filter((name) => name !== 'index.md') : files;
+  const header = {
+    title: post.title,
+    date: post.date,
+    ...(post.updated ? { last_modified_at: post.updated } : {}),
+    description: post.summary,
+    tags: post.tags,
+    categories: post.categories,
+    media_subpath: `/members/${post.slug}/`,
+    permalink: `/members/${post.slug}/`,
+    sitemap: false,
+    ...(post.cover ? { image: post.cover } : {}),
+    ...(/^\s*(?:`{3,}|~{3,})\s*mermaid\b/m.test(body) ? { mermaid: true } : {})
+  };
+  return [
+    [`_premium/${post.slug}.md`, Buffer.from(`---\n${JSON.stringify(header, null, 2)}\n---\n\n${hiddenText(body)}\n`)],
+    ...beside.map((name) => [path.join('members', post.slug, name), fs.readFileSync(path.join(from, name))])
+  ];
+}
+
 // Only touches files that differ: the preview server is watching the folder.
 function writeSource(wanted) {
   wanted.forEach((bytes, name) => {
@@ -205,33 +231,39 @@ function writeSource(wanted) {
 function preparePosts({ drafts = false, now = new Date() } = {}) {
   const problems = [];
   const seen = new Map();
-  const entries = fs.readdirSync(POSTS_DIR, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(POSTS_DIR, entry.name);
+  const entriesIn = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
     if (entry.isFile() && entry.name.endsWith('.md')) return [{ file: full, name: entry.name.replace(/\.md$/, ''), dir: null }];
     if (entry.isDirectory() && fs.existsSync(path.join(full, 'index.md'))) return [{ file: path.join(full, 'index.md'), name: entry.name, dir: full }];
     return [];
-  });
+  }) : []);
 
-  const loaded = [];
-  entries.forEach((entry) => {
+  const load = (dir, premium) => entriesIn(dir).flatMap((entry) => {
     try {
       const item = readPost(entry);
       if (seen.has(item.post.slug)) throw new Error(`Duplicate slug "${item.post.slug}" (${seen.get(item.post.slug)} and ${item.rel})`);
       seen.set(item.post.slug, item.rel);
-      if (drafts || (!item.post.draft && new Date(item.post.date) <= now)) loaded.push(item);
+      if (!(drafts || (!item.post.draft && new Date(item.post.date) <= now))) return [];
+      if (premium) item.post.premium = true;
+      return [item];
     } catch (error) {
       problems.push(error.message);
+      return [];
     }
   });
+
+  const loaded = load(POSTS_DIR, false);
+  const premium = load(PREMIUM_DIR, true);
   if (problems.length) throw new Error(`Blog build failed:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
 
   const isSource = (name) => !/^(?:Gemfile|\.bundle|vendor)/.test(name);
   writeSource(new Map([
     ...listFiles(SITE_DIR).filter(isSource).map((name) => [name, fs.readFileSync(path.join(SITE_DIR, name))]),
     ...Object.entries(SHARED).map(([name, file]) => [name, fs.readFileSync(path.join(ROOT, file))]),
-    ...loaded.flatMap(postFiles)
+    ...loaded.flatMap(postFiles),
+    ...premium.flatMap(premiumPostFiles)
   ]));
   return loaded.map(({ post }) => post).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
-module.exports = { preparePosts, slugify, POSTS_DIR, SITE_DIR, JEKYLL_DIR };
+module.exports = { preparePosts, slugify, POSTS_DIR, PREMIUM_DIR, SITE_DIR, JEKYLL_DIR };

@@ -59,6 +59,33 @@ Scheduled posts go live through this daily run. To enable it:
 
 Until the secrets exist the job is skipped and the apps only update when you rebuild them in the dashboard.
 
+### Invite-only posts
+
+Invite-only posts stay out of this public repo. The deploy job checks out a private repo
+(default `aimansam/blogs`, folder `posts`; override with the repository variables
+`PREMIUM_BLOG_REPO` and `PREMIUM_BLOG_PATH`) into `premium-blog/`, using the
+`PREMIUM_BLOG_TOKEN` secret (a fine-grained PAT with read-only Contents access to that repo).
+The build renders them as a Jekyll collection at `https://pwn.aimansam.my/members/<slug>/` and
+leaves them out of the home page, archive, categories, tags, search, feed, sitemap and
+`content/blog/posts.json` / the portfolio's latest posts.
+
+1. GitHub repo → Settings → Secrets and variables → Actions → add `PREMIUM_BLOG_TOKEN`.
+   Use the same format as public posts in the private repo (header optional, images beside
+   `index.md`), but do not commit them here.
+2. Cloudflare dashboard → Zero Trust → Access → Applications → Add an application → Self-hosted.
+   Application domain `pwn.aimansam.my`, path `/members/*`. Add a policy: Action Allow,
+   Include → Emails → the invitee emails. Under Settings, make sure the One-time PIN login
+   method is enabled (no IdP needed). Save.
+3. To invite someone, add their email to the policy; remove it to revoke access. The Zero Trust
+   free plan covers up to 50 users.
+4. Turn on Access before the first premium post is deployed: before that, files under
+   `/members/` are publicly reachable. The blog's `_headers` marks `/members/*` `noindex` and
+   `private, no-store`, but Access is what enforces the gate.
+
+For a local check, put a test post in `content/blog/premium/` (git-ignored), run
+`npm run preview`, and open `http://localhost:4000/members/<slug>/`. The production build only sees
+the private source in CI.
+
 ### Search Console
 
 Add `pwn.aimansam.my` and `aimansam.my` (or one Domain property for `aimansam.my`) and submit
