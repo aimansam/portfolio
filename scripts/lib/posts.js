@@ -271,7 +271,8 @@ function writeSource(wanted) {
 
 /**
  * @param {{ drafts?: boolean }} options  drafts: also include drafts and scheduled posts (preview)
- * @returns {object[]} posts (without their text), newest first
+ * @returns {object[]} posts with a public page (without their text), newest first: public posts, and invite-only
+ *   posts that have a public preview. An invite-only post without one must never be in this list.
  */
 function preparePosts({ drafts = false, now = new Date() } = {}) {
   const problems = [];
@@ -308,7 +309,8 @@ function preparePosts({ drafts = false, now = new Date() } = {}) {
     ...loaded.flatMap(postFiles),
     ...premium.flatMap(premiumPostFiles)
   ]));
-  return loaded.map(({ post }) => post).sort((a, b) => new Date(b.date) - new Date(a.date));
+  const listed = [...loaded, ...premium.filter(({ post }) => post.preview)];
+  return listed.map(({ post }) => post).sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
 module.exports = { preparePosts, slugify, POSTS_DIR, PREMIUM_DIR, SITE_DIR, JEKYLL_DIR };

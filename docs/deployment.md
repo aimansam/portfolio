@@ -61,13 +61,13 @@ Until the secrets exist the job is skipped and the apps only update when you reb
 
 ### Invite-only posts
 
-Invite-only posts stay out of this public repo. The deploy job checks out a private repo
+Invite-only posts stay out of this public repo. Both build jobs check out a private repo
 (default `aimansam/blogs`, folder `posts`; override with the repository variables
 `PREMIUM_BLOG_REPO` and `PREMIUM_BLOG_PATH`) into `premium-blog/`, using the
 `PREMIUM_BLOG_TOKEN` secret (a fine-grained PAT with read-only Contents access to that repo).
-The build renders them as a Jekyll collection at `https://pwn.aimansam.my/members/<slug>/` and
-leaves them out of the home page, archive, categories, tags, search, feed, sitemap and
-`content/blog/posts.json` / the portfolio's latest posts.
+The build renders them as a Jekyll collection at `https://pwn.aimansam.my/members/<slug>/`.
+Without a public preview (see below), they are left out of the home page, archive, categories, tags,
+search, feed, sitemap and the portfolio's latest posts.
 
 1. GitHub repo → Settings → Secrets and variables → Actions → add `PREMIUM_BLOG_TOKEN`.
    Use the same format as public posts in the private repo (header optional, images beside
@@ -83,7 +83,7 @@ leaves them out of the home page, archive, categories, tags, search, feed, sitem
    `private, no-store`, but Access is what enforces the gate.
 
 Add `preview: true` to a premium post's header to also publish a public teaser at
-`https://pwn.aimansam.my/posts/<slug>/` (listed on the blog like a normal post):
+`https://pwn.aimansam.my/posts/<slug>/` (listed on the blog and in the portfolio's latest posts like a normal post):
 
 - Teaser text is everything before `<!--more-->`; without the marker, the first paragraph is used.
 - `preview_image: shot.png` sets the teaser's cover image and is copied under `/posts/<slug>/`.
