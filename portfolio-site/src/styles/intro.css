@@ -1,0 +1,182 @@
+/* Home intro: a terminal login that splits open (src/scripts/intro.js). */
+html.fx-boot {
+  overflow: hidden;
+}
+
+html.fx-boot .blur-fade {
+  animation-play-state: paused;
+}
+
+html.fx-boot::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100002;
+  background: #141311;
+}
+
+.fx-term {
+  position: fixed;
+  inset: 0;
+  z-index: 100003;
+  color: #e9e4da;
+  font: 17px/1.8 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  cursor: pointer;
+}
+
+.fx-term.is-leaving {
+  pointer-events: none;
+}
+
+.fx-term-half {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 50.5%;
+  background: #141311;
+  transition: transform 850ms cubic-bezier(0.77, 0, 0.18, 1) 230ms;
+}
+
+.fx-term-top {
+  top: 0;
+}
+
+.fx-term-bottom {
+  bottom: 0;
+}
+
+.fx-term.is-leaving .fx-term-top {
+  transform: translateY(-101%);
+}
+
+.fx-term.is-leaving .fx-term-bottom {
+  transform: translateY(101%);
+}
+
+/* A faint CRT scan texture over everything. */
+.fx-term::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+  transition: opacity 250ms ease;
+}
+
+.fx-term-screen {
+  position: absolute;
+  top: calc(50% - 160px);
+  left: max(24px, calc(50% - 340px));
+  width: min(680px, calc(100% - 48px));
+  transition: opacity 200ms ease;
+}
+
+.fx-term.is-leaving :is(.fx-term-screen, .fx-term-hint),
+.fx-term.is-leaving::after {
+  opacity: 0;
+}
+
+.fx-term-line {
+  min-height: 1.75em;
+  white-space: pre-wrap;
+}
+
+.fx-term-prompt {
+  color: #ff6b5c;
+}
+
+.fx-term-line.is-dim {
+  color: #7d776e;
+}
+
+.fx-term-line.is-hot {
+  color: #fff;
+  font-weight: 700;
+}
+
+.fx-term-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  background: #ff6b5c;
+  vertical-align: text-bottom;
+  animation: fx-blink 700ms steps(1, end) infinite;
+}
+
+.fx-term-bar {
+  display: inline-block;
+  width: min(260px, 52vw);
+  height: 10px;
+  border: 1px solid #5b564e;
+  vertical-align: middle;
+}
+
+.fx-term-bar-fill {
+  display: block;
+  height: 100%;
+  background: #ff6b5c;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 60ms linear;
+}
+
+.fx-term-pct {
+  margin-left: 12px;
+  color: #a8a29a;
+}
+
+.fx-term-granted {
+  margin-top: 14px;
+  color: #ff6b5c;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-shadow: 0 0 18px rgba(255, 107, 92, 0.65);
+  animation: fx-flicker 420ms steps(1, end) both;
+}
+
+.fx-term-seam {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: #ff6b5c;
+  box-shadow: 0 0 22px 2px rgba(255, 107, 92, 0.7);
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.fx-term.is-leaving .fx-term-seam {
+  animation: fx-seam 950ms cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.fx-term-hint {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  color: #6b665f;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: opacity 200ms ease;
+}
+
+@keyframes fx-flicker {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  35% { opacity: 0.2; }
+  55% { opacity: 1; }
+  70% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+@keyframes fx-seam {
+  0% { opacity: 1; transform: scaleX(0); }
+  26% { opacity: 1; transform: scaleX(1); }
+  70% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@keyframes fx-blink {
+  50% { opacity: 0; }
+}

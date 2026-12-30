@@ -116,6 +116,7 @@
         "id": "divide-ctf-recipe",
         "category": "web",
         "image": "./assets/images/projects/DIVIDE/DIVIDE.webp",
+        "imageBackground": "#080c12",
         "tags": [
           "Web Engineering",
           "Cloudflare",
