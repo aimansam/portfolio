@@ -150,10 +150,6 @@
           {
             "value": "160+",
             "label": "app downloads"
-          },
-          {
-            "value": "14",
-            "label": "releases"
           }
         ],
         "tools": [
