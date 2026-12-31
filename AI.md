@@ -184,6 +184,8 @@ Some fields are left over from the old design and show nowhere, so editing them 
 
 The site has five projects, each from one of the owner's GitHub repos: Captain (`captain`), OxBlood (`oxblood-drill`), huss, ciss and Bad USB (`bad-usb-lab`). Every case study is listed on the projects page; there are no hidden ones. The cards follow the order of `projects.items`, so keep cards with pictures next to each other (Captain and OxBlood, then huss and ciss, which have none). The home page shows `featuredProjects.ids` (four, two rows).
 
+Numbers on a project (`proof` on its card in `projects.json`, shown on the card and the case study) come from the owner or a public counter, never estimates. Captain's download count is the "Total downloads" on its GitHub Container Registry page (github.com/aimansam/captain/pkgs/container/captain), rounded down (7.59K on 2026-12-31 became "7.5K+"); update it when the owner asks. huss's "1 stored XSS found" and ciss's "150+ binaries analysed" and "6 confirmed exploitable chains" are the owner's (ciss's from its README); never name the targets or vendors.
+
 Write a case study from the project's own README and docs, at the level of what the tool does. Leave out target or client names, bug bounty programmes, findings and the README's own claims about how many systems it was tested on. If the repo has changed, update the case study to match (OxBlood's architecture was rewritten this way).
 
 ### Add a project

@@ -88,6 +88,7 @@ Add an object to `projects.items` in `content/site/projects.json`. Cards appear 
 ```
 
 - `id`: the same as the case-study file name.
+- `proof`: optional numbers, each `{ "value": "7.5K+", "label": "image downloads" }`, shown large on the card and at the top of the case study. Only real numbers from the owner or a public counter.
 - `category`: must match the `id` of a filter (see below), or the card only shows under "All". A filter with no cards is not shown.
 - `summary`: required. It is the text on the card.
 - `tags`: required, even if it is an empty list. Shown above the title on the Projects page.

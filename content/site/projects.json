@@ -42,6 +42,12 @@
         ],
         "title": "Captain: Docker Security Dashboard",
         "summary": "Scores a Docker host's security and shows the fix for each problem.",
+        "proof": [
+          {
+            "value": "7.5K+",
+            "label": "image downloads"
+          }
+        ],
         "tools": [
           "Node.js",
           "React",
@@ -82,6 +88,12 @@
         ],
         "title": "huss: Web Testing Toolkit",
         "summary": "Runs recon, crawling, scanning and reporting in one pipeline.",
+        "proof": [
+          {
+            "value": "1",
+            "label": "stored XSS found"
+          }
+        ],
         "tools": [
           "Rust",
           "CVSS 3.1"
@@ -100,6 +112,16 @@
         ],
         "title": "ciss: Binary Inspection Tool",
         "summary": "Checks binaries for weak mitigations and risky code, and diffs patches.",
+        "proof": [
+          {
+            "value": "150+",
+            "label": "binaries analysed"
+          },
+          {
+            "value": "6",
+            "label": "confirmed exploitable chains"
+          }
+        ],
         "tools": [
           "Rust",
           "Capstone"

@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { Heading, More, Tags, Words, wrap } from '@/components/parts';
+import { Heading, More, Proof, Tags, Words, wrap } from '@/components/parts';
 import { buttonVariants } from '@/components/ui/button';
 import { PROJECTS } from '@/lib/content';
 import { link, url } from '@/lib/links';
@@ -7,7 +7,7 @@ import type { Study } from '@/lib/projects';
 
 const Header = ({ study }: { study: Study }) => {
   const [width, height] = study.headerImageSize ?? [];
-  const background = PROJECTS.items.find(({ id }) => id === study.id)?.imageBackground;
+  const { imageBackground: background, proof } = PROJECTS.items.find(({ id }) => id === study.id) ?? {};
   return (
     <header className={cn('grid items-center gap-x-16 gap-y-10 px-4 pt-28 pb-16 md:px-8 md:pt-40 lg:pb-24', study.headerImage && 'lg:grid-cols-[7fr_5fr]')}>
       <div className="flex flex-col items-start gap-6">
@@ -15,6 +15,7 @@ const Header = ({ study }: { study: Study }) => {
         <p className="text-lg font-medium text-brand md:text-xl">{study.category}</p>
         <Words as="h1" className="text-5xl leading-[0.95] font-bold tracking-tighter text-balance md:text-7xl">{study.title}</Words>
         <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-relaxed">{study.description}</p>
+        {proof && <Proof items={proof} large />}
         <Tags items={study.focus} />
         {(study.githubUrl || study.websiteUrl) && (
           <div className="flex flex-wrap gap-3">

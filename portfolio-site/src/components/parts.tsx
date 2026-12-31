@@ -41,6 +41,18 @@ export const Tags = ({ items }: { items: string[] }) => (
   </ul>
 );
 
+/** A project's numbers: a big value with a short label under it. */
+export const Proof = ({ items, large = false }: { items: { value: string; label: string }[]; large?: boolean }) => (
+  <dl className={cn('flex flex-wrap', large ? 'gap-x-12 gap-y-6' : 'gap-x-8 gap-y-3')}>
+    {items.map(({ value, label }) => (
+      <div key={label} className="flex flex-col gap-1">
+        <dt className={cn('leading-none font-bold tracking-tighter text-brand', large ? 'text-5xl md:text-6xl' : 'text-4xl')}>{value}</dt>
+        <dd className={cn('text-muted-foreground', large ? 'md:text-lg' : 'text-sm')}>{label}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
 /** `full` adds the topics and the GitHub link, for the projects page. */
 export const ProjectCard = ({ project, full = false }: { project: Project; full?: boolean }) => (
   <li data-category={project.category} className="rise group relative flex flex-col gap-5 rounded-2xl border bg-card p-4 md:p-6">
@@ -56,6 +68,7 @@ export const ProjectCard = ({ project, full = false }: { project: Project; full?
         <Arrow href={project.href} className="mt-1 text-brand" />
       </h3>
       <p className="flex-1 text-muted-foreground md:text-lg">{project.summary}</p>
+      {project.proof && <Proof items={project.proof} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tags items={project.tools} />
         {full && project.githubUrl && (
