@@ -1,6 +1,7 @@
 ---
-title: "The Three Calls Microsoft Won't Patch: NTLM Coercion in 2026"
+title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
+updated: 2026-12-31T18:08:55+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
