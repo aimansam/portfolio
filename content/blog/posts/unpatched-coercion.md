@@ -1,7 +1,7 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2027-01-01T02:58:28+08:00
+updated: 2027-01-01T03:06:14+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
@@ -39,7 +39,7 @@ Microsoft's response was not a patch. Daniel Naim of the Microsoft Security team
 
 The distinction matters: KB5005413 hardens the *relay target* (AD CS web enrollment) by enabling Extended Protection for Authentication. It does not address the *coercion source*. The DFS Namespace service still authenticates outbound to arbitrary servers. What KB5005413 prevents is the attacker *relaying* that authentication to a certificate authority — one of several possible relay targets, but not the only one.
 
-We validated DFSCoerce on Windows Server 2022 build 20348.6019 — the December 2026 cumulative update, the same build that patches the EFS coercion gap. The DFS Namespace service still authenticates outbound as the DC machine account when driven by a standard domain user. No feature flag gates this behavior. No code change has been made.
+I validated DFSCoerce on Windows Server 2022 build 20348.6019 — the December 2026 cumulative update, the same build that patches the EFS coercion gap. The DFS Namespace service still authenticates outbound as the DC machine account when driven by a standard domain user. No feature flag gates this behavior. No code change has been made.
 
 **Protocol:** MS-DFSNM, `\pipe\netdfs`
 **Authentication required:** Any valid domain account
@@ -77,9 +77,9 @@ The authenticated variant — calling the same EFS methods with valid domain cre
 
 The File Server VSS Agent Service (MS-FSRVP) [^8] exposed coercion through `IsPathSupported` and `IsPathShadowCopied`. Microsoft patched this in June 2022 (KB5014692). However, this technique was already limited: it requires the File Server VSS Agent role (not installed by default) and the caller must be in the target's local Administrators or Backup Operators group.
 
-### EFS Pre-Impersonation Gap (Our Finding)
+### EFS Pre-Impersonation Gap (My Finding)
 
-We discovered that `efslsaext.dll` calls `NetShareGetInfo` in its path validation function *before* `RpcImpersonateClient` — meaning the PetitPotam mitigation (impersonation + remote device check) doesn't cover the path resolution step. This was live from March 2022 through September 2026; we verified it on builds 20348.587 and 20348.5622, and the code remained unchanged across the cumulative updates in between. Microsoft silently fixed it in the December 2026 cumulative update (OS build 20348.6019, KB5143584; `efslsaext.dll` 10.0.20348.6016) by gating the call behind a feature flag (`Feature_3063577914`, ID `63220467`) that routes to `LocalShareGetInfo` instead. No CVE was assigned.
+I discovered that `efslsaext.dll` calls `NetShareGetInfo` in its path validation function *before* `RpcImpersonateClient` — meaning the PetitPotam mitigation (impersonation + remote device check) doesn't cover the path resolution step. This was live from March 2022 through September 2026; I verified it on builds 20348.587 and 20348.5622, and the code remained unchanged across the cumulative updates in between. Microsoft silently fixed it in the December 2026 cumulative update (OS build 20348.6019, KB5143584; `efslsaext.dll` 10.0.20348.6016) by gating the call behind a feature flag (`Feature_3063577914`, ID `63220467`) that routes to `LocalShareGetInfo` instead. No CVE was assigned.
 
 ---
 
@@ -95,7 +95,7 @@ A pattern emerges when you line up the responses:
 | ShadowCoerce (2022) | CVE-2022-30154, security update | Patched Jun 2022 |
 | DFSCoerce (2022) | Detection + KB5005413 reference | Never patched |
 | CheeseOunce | No public response | Never patched |
-| EFS pre-impersonation gap (ours) | Silent feature flag | Fixed Dec 2026, no CVE |
+| EFS pre-impersonation gap (my finding) | Silent feature flag | Fixed Dec 2026, no CVE |
 
 Microsoft patches coercion when it crosses a specific threshold. Unauthenticated PetitPotam and ShadowCoerce — the latter an access-control bypass rather than an unauthenticated primitive — both received CVEs and security updates. The pattern suggests the threshold is *unauthenticated* access or a clear deviation from the protocol's intended behavior.
 
@@ -107,7 +107,7 @@ The EFS pre-impersonation gap is the exception that proves the rule: it *was* a 
 
 Each of these unpatched techniques produces the same output: a machine-account NTLMv2 authentication to an attacker-controlled host. What an attacker does with that authentication determines the impact:
 
-**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP — for SMB-coerced authentication that means bypassing MIC enforcement or using an HTTP coercion path such as WebClient — and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain we implemented in both EFSbaddie and DFSbaddie, taking a standard domain user to Domain Admin. In the lab, `ntlmrelayx` did not complete the SMB→LDAP relay, so those PoCs perform the RBCD write through a direct LDAP bind as the DC machine account; the coercion itself starts from a standard domain user, and the rest of the chain (RBCD → S4U2Self/Proxy → DCSync) is demonstrated end to end.
+**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP — for SMB-coerced authentication that means bypassing MIC enforcement or using an HTTP coercion path such as WebClient — and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain I implemented in both EFSbaddie and DFSbaddie, taking a standard domain user to Domain Admin. In the lab, `ntlmrelayx` did not complete the SMB→LDAP relay, so those PoCs perform the RBCD write through a direct LDAP bind as the DC machine account; the coercion itself starts from a standard domain user, and the rest of the chain (RBCD → S4U2Self/Proxy → DCSync) is demonstrated end to end.
 
 **ADCS relay → certificate as the machine account.** Relaying to an AD CS web enrollment endpoint that accepts NTLM (before KB5005413 mitigations) yields a certificate for the DC machine account, which grants DCSync. This was the original PetitPotam impact.
 
@@ -120,11 +120,11 @@ The relay-side mitigations (LDAP signing, LDAP channel binding, EPA, SMB signing
 Not on a fresh 2025 deployment. Coercion still works by default — PrinterBug only needs the Spooler service running and a valid domain account — but converting it into RBCD depends on the LDAP relay leg:
 
 1. **LDAP relay is blocked by default on new AD deployments.** Server 2025 requires LDAP signing/sealing by default for new Active Directory deployments, and LDAP channel binding defaults to Enabled – When Supported. The classic unsigned LDAP relay that a permissive lab allows no longer succeeds by default.
-2. **SMB→LDAP cross-protocol relay is not clean anyway.** SMB-coerced NTLM carries MIC/cross-protocol checks; targeting LDAP usually requires an HTTP/WebClient coercion path, and WebClient is not running by default on Windows Server. This is why `ntlmrelayx` did not complete the relay in our lab.
-3. **RBCD prerequisites remain default-friendly.** `ms-DS-MachineAccountQuota = 10` lets a standard user create an attacker machine account, and in our lab the DC machine account could write its own `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute. S4U2Self/S4U2Proxy and DCSync work once RBCD is written.
+2. **SMB→LDAP cross-protocol relay is not clean anyway.** SMB-coerced NTLM carries MIC/cross-protocol checks; targeting LDAP usually requires an HTTP/WebClient coercion path, and WebClient is not running by default on Windows Server. This is why `ntlmrelayx` did not complete the relay in my lab.
+3. **RBCD prerequisites remain default-friendly.** `ms-DS-MachineAccountQuota = 10` lets a standard user create an attacker machine account, and in my lab the DC machine account could write its own `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute. S4U2Self/S4U2Proxy and DCSync work once RBCD is written.
 4. **Where it still works:** domains upgraded from older Windows versions that kept LDAP signing negotiated (`LDAPServerIntegrity = 1`) and channel binding unset, or a DC with a compatibility exception; a weak LDAP/AD CS endpoint combined with an HTTP coercion path. Surviving SMB relay targets are mostly non-DC member servers, since Server 2025 requires outbound SMB signing only, not inbound on every server.
 
-So on a clean Server 2025 DC, the coercion primitive survives but the relay-to-RBCD chain is no longer expected to work by default. Our Server 2022 lab DC — which had `LDAPServerIntegrity = 1` and no channel binding enforcement — left the relay target open; that is the configuration the new 2025 defaults break.
+So on a clean Server 2025 DC, the coercion primitive survives but the relay-to-RBCD chain is no longer expected to work by default. My Server 2022 lab DC — which had `LDAPServerIntegrity = 1` and no channel binding enforcement — left the relay target open; that is the configuration the new 2025 defaults break.
 
 ## The Gap That Remains
 
