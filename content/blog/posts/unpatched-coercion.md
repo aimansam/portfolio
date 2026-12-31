@@ -1,17 +1,17 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2026-12-31T23:47:39+08:00
+updated: 2027-01-01T02:17:22+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
 ---
 
-It's late 2026. Microsoft has deprecated NTLM. Windows Server 2025 enables LDAP channel binding and AD CS Extended Protection for Authentication by default (in "When Supported" mode), requires outbound SMB signing, and removes NTLMv1 entirely. The December 2026 cumulative update quietly closes a pre-impersonation coercion gap in EFS that had been open since March 2022. By every measure, the walls are going up.
+It's late 2026, and Microsoft is retiring NTLM. Windows Server 2025 turns on several relay defenses by default — LDAP channel binding and AD CS Extended Protection for Authentication (in "When Supported" mode), and required outbound SMB signing — and removes NTLMv1 entirely. In December, a cumulative update quietly fixed one more EFS coercion bug that had been open since March 2022. On paper, the path from stolen NTLM authentication to full domain compromise is closing.
 
-And yet, three RPC calls — each callable by any standard domain user, each triggering machine-account authentication to an attacker-controlled destination — remain exactly as they were. No CVE. No patch. No sign of a fix.
+But three authenticated RPC calls still do the same thing they always did: a standard domain user asks a Windows service to connect to an attacker-controlled host, and the machine authenticates back using its machine-account NTLM credentials. That authentication can be relayed. None of these three calls has a CVE, a patch, or any sign of a fix.
 
-This is a survey of what's still open, what's been closed, and why the gap between the two matters more than either side admits.
+This is a survey of those three calls, the coercion bugs Microsoft did fix, and why the remaining gap still matters.
 
 ---
 
@@ -35,7 +35,7 @@ Eight years later, the behavior is unchanged. Any domain controller running the 
 
 In June 2022, Filip Dragovic published DFSCoerce [^3], demonstrating that `NetrDfsRemoveStdRoot` and `NetrDfsAddStdRoot` — administrative operations in the Distributed File System Namespace Management protocol — trigger outbound machine-account authentication when given an attacker-controlled server name. The DFS Namespace service, running as SYSTEM, connects to the named server to perform a share-level lookup. On a domain controller, that means the DC machine account authenticates to whatever the caller specifies.
 
-Microsoft's response was not a patch. Daniel Naim of the Microsoft Security team published a blog post [^4] on July 1, 2022 announcing that Defender for Identity would raise a high-severity alert when DFS-based coercion was detected against a domain controller. For remediation, Microsoft pointed administrators to KB5005413 [^5] — the PetitPotam mitigation advisory from July 2021 — stating that its guidance "will also prevent DFSCoerce and other NTLM attack methods."
+Microsoft's response was not a patch. Daniel Naim of the Microsoft Security team published a blog post [^4] on July 1, 2022, announcing that Defender for Identity would raise a high-severity alert when DFS-based coercion was detected against a domain controller. For remediation, Microsoft pointed administrators to KB5005413 [^5] — the PetitPotam mitigation advisory from July 2021 — stating that its guidance "will also prevent DFSCoerce and other NTLM attack methods."
 
 The distinction matters: KB5005413 hardens the *relay target* (AD CS web enrollment) by enabling Extended Protection for Authentication. It does not address the *coercion source*. The DFS Namespace service still authenticates outbound to arbitrary servers. What KB5005413 prevents is the attacker *relaying* that authentication to a certificate authority — one of several possible relay targets, but not the only one.
 
@@ -71,7 +71,7 @@ For context, here's what Microsoft *has* fixed — and how they fixed it.
 
 The original PetitPotam disclosure by Gilles Lionel (topotam) [^7] in July 2021 showed that `EfsRpcOpenFileRaw` could be called *without authentication* on the LSARPC pipe, triggering machine-account authentication. Microsoft patched this in August 2021 by blocking anonymous callers on the affected EFS RPC methods.
 
-The authenticated variant — calling the same EFS methods with valid domain credentials via `\pipe\efsrpc` — was not patched and still works where the EFS service is running. Microsoft classified the remaining authenticated vectors as by-design [^2].
+The authenticated variant — calling the same EFS methods with valid domain credentials via `\pipe\efsrpc` — was not patched and still works where the EFS service is running. Microsoft classified the remaining authenticated vectors as by design [^2].
 
 ### ShadowCoerce — CVE-2022-30154
 
