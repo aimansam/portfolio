@@ -150,7 +150,7 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 | `src/layouts/Base.astro` | `<head>`: title, share tags, structured data, saved theme, analytics |
 | `src/layouts/Page.astro` | Base plus header, menu and footer |
 | `src/components/home.tsx`, `about.tsx`, `case-study.tsx` | Page contents |
-| `src/components/parts.tsx` | Shared pieces: headings, project card, filters, header, footer |
+| `src/components/parts.tsx` | Shared pieces: headings, project card, project numbers (`Proof`), filters, header, footer |
 | `src/components/Lightbox.astro` | Full-screen viewer for links marked `data-lightbox` |
 | `src/components/ui/` | shadcn/ui button and badge |
 | `src/lib/` | Content imports, link helpers, case study order |
@@ -167,7 +167,7 @@ The order in `npm run build` matters: the blog comes first because the portfolio
 | Home proof strip, chosen projects, contact block, labels of the "Latest find" block | `content/site/index.json` |
 | About text, skills, "Receipts" | `content/site/about.json` |
 | Certificates | `content/site/certificates.json` |
-| Project cards and filters | `content/site/projects.json` |
+| Project cards, their numbers (`proof`) and filters | `content/site/projects.json` |
 | Case studies | `content/projects/<id>.json` |
 | Gallery | `content/site/gallery.json` |
 | Titles and descriptions for search and sharing | `content/site/seo.json` (home), the page file in `portfolio-site/src/pages` (other pages) |
@@ -184,15 +184,15 @@ Some fields are left over from the old design and show nowhere, so editing them 
 
 The site has five projects, each from one of the owner's GitHub repos: Captain (`captain`), OxBlood (`oxblood-drill`), huss, ciss and Bad USB (`bad-usb-lab`). Every case study is listed on the projects page; there are no hidden ones. The cards follow the order of `projects.items`, so keep cards with pictures next to each other (Captain and OxBlood, then huss and ciss, which have none). The home page shows `featuredProjects.ids` (four, two rows).
 
-Numbers on a project (`proof` on its card in `projects.json`, shown on the card and the case study) come from the owner or a public counter, never estimates. Captain's download count is the "Total downloads" on its GitHub Container Registry page (github.com/aimansam/captain/pkgs/container/captain), rounded down (7.59K on 2026-12-31 became "7.5K+"); update it when the owner asks. huss's "1 stored XSS found" and ciss's "150+ binaries analysed" and "6 confirmed exploitable chains" are the owner's (ciss's from its README); never name the targets or vendors.
+The owner wants each project to show numbers as proof. They are `proof` on its card in `projects.json` (a list of `{ value, label }`), shown large on the card and at the top of the case study. They come from the owner or a public counter, never estimates; OxBlood and Bad USB have none until the owner gives real figures. Captain's download count is the "Total downloads" on its GitHub Container Registry page (github.com/aimansam/captain/pkgs/container/captain), rounded down (7.59K on 2026-12-31 became "7.5K+"); update it when the owner asks. huss's "1 stored XSS found" and ciss's "150+ binaries analysed" and "6 confirmed exploitable chains" are the owner's (ciss's from its README); never name the targets or vendors.
 
-Write a case study from the project's own README and docs, at the level of what the tool does. Leave out target or client names, bug bounty programmes, findings and the README's own claims about how many systems it was tested on. If the repo has changed, update the case study to match (OxBlood's architecture was rewritten this way).
+Write a case study from the project's own README and docs, at the level of what the tool does. Leave out target, client and vendor names, bug bounty programmes and the details of findings (how a chain works, what it reached). A count of findings or of systems tested goes in `proof` only when the owner asks for it. If the repo has changed, update the case study to match (OxBlood's architecture was rewritten this way).
 
 ### Add a project
 
 1. Create `content/projects/<id>.json`. Copy `oxblood-drill.json` for the full shape: `title`, `category`, `focus`, `facts`, `description`, `sections` (each with `title`, `content`, optional `figure` and `bullets`), and optional `headerImage` with `headerImageSize`, `gallery`, `githubUrl` ("View source on GitHub") and `websiteUrl` ("Visit website").
 2. Put images in `assets/images/projects/<id>/`, as WebP: screenshots, photos or diagrams from the project's repo or site, and look at each one first (demo data only). With none, leave out the card's `image` and the case study's `headerImage`; the card and page then show no picture.
-3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`; filters with no cards are hidden.
+3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`; filters with no cards are hidden. Add `proof` when the owner gives numbers.
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
 5. Update the intro and description in `portfolio-site/src/pages/projects.astro` and the `content/projects/` list in `README.md`.
 
