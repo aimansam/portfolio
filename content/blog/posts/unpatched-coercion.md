@@ -1,17 +1,17 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2027-01-01T02:17:22+08:00
+updated: 2027-01-01T02:22:36+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
 ---
 
-It's late 2026, and Microsoft is retiring NTLM. Windows Server 2025 turns on several relay defenses by default — LDAP channel binding and AD CS Extended Protection for Authentication (in "When Supported" mode), and required outbound SMB signing — and removes NTLMv1 entirely. In December, a cumulative update quietly fixed one more EFS coercion bug that had been open since March 2022. On paper, the path from stolen NTLM authentication to full domain compromise is closing.
+It's late 2026, and NTLM is deprecated. Windows Server 2025 enables its core relay mitigations by default — LDAP channel binding and AD CS Extended Protection for Authentication (Enabled – When Supported), enforced outbound SMB signing, and complete removal of NTLMv1. The December 2026 cumulative update (KB5143584, OS build 20348.6019) silently closes the EFS pre-impersonation coercion gap we documented as EFSbaddie: `efslsaext.dll` now routes `EfsGetLocalFileName` path resolution to `LocalShareGetInfo` instead of calling `NetShareGetInfo` before `RpcImpersonateClient`, behind feature flag `Feature_3063577914` (ID `63220467`). On paper, the NTLM relay path is narrowing.
 
-But three authenticated RPC calls still do the same thing they always did: a standard domain user asks a Windows service to connect to an attacker-controlled host, and the machine authenticates back using its machine-account NTLM credentials. That authentication can be relayed. None of these three calls has a CVE, a patch, or any sign of a fix.
+But three authenticated RPC primitives — MS-RPRN, MS-DFSNM, and MS-EVEN — still work unchanged: a standard domain user can invoke a service interface over an authenticated SMB named pipe with an attacker-controlled UNC destination, forcing outbound machine-account NTLMv2 authentication. Microsoft treats them as intended protocol behavior rather than code defects. None has a CVE, a patch, or published remediation beyond relay-side hardening.
 
-This is a survey of those three calls, the coercion bugs Microsoft did fix, and why the remaining gap still matters.
+This is a technical survey of those three primitives, the coercion bugs Microsoft did fix (including EFSbaddie), and why authenticated machine-account coercion remains a viable first step toward RBCD + S4U2Self/Proxy and AD CS relay chains.
 
 ---
 
