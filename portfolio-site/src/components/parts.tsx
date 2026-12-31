@@ -44,9 +44,11 @@ export const Tags = ({ items }: { items: string[] }) => (
 /** `full` adds the topics and the GitHub link, for the projects page. */
 export const ProjectCard = ({ project, full = false }: { project: Project; full?: boolean }) => (
   <li data-category={project.category} className="rise group relative flex flex-col gap-5 rounded-2xl border bg-card p-4 md:p-6">
-    <div className="overflow-hidden rounded-xl" style={{ background: project.imageBackground }}>
-      <img src={url(project.image)} alt="" loading="lazy" decoding="async" className={cn('aspect-[1200/742] w-full transition-transform duration-500 motion-safe:group-hover:scale-105', project.imageBackground ? 'object-contain' : 'object-cover')} />
-    </div>
+    {project.image && (
+      <div className="overflow-hidden rounded-xl" style={{ background: project.imageBackground }}>
+        <img src={url(project.image)} alt="" loading="lazy" decoding="async" className={cn('aspect-[1200/742] w-full transition-transform duration-500 motion-safe:group-hover:scale-105', project.imageBackground ? 'object-contain' : 'object-cover')} />
+      </div>
+    )}
     <div className="flex flex-1 flex-col gap-3 px-1">
       {full && <p className="text-sm font-medium text-brand">{project.tags.join(' · ')}</p>}
       <h3 className="flex items-start justify-between gap-4 text-2xl leading-tight font-bold tracking-tight md:text-3xl">

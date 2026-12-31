@@ -18,8 +18,8 @@ const { study, next } = Astro.props as InferGetStaticPropsType<typeof getStaticP
   title={`${study.title} | zx10r`}
   shareTitle={`${study.title} | Aiman Sam`}
   description={study.description}
-  image={new URL(url(study.headerImage), Astro.site).href}
-  imageAlt={study.title}
+  image={study.headerImage && new URL(url(study.headerImage), Astro.site).href}
+  imageAlt={study.headerImage && study.title}
 >
   <CaseStudy study={study} next={next} />
   {(study.sections.some(({ figure }) => figure) || !!study.gallery?.length) && <Lightbox />}

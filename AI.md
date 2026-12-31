@@ -183,7 +183,7 @@ Some fields are left over from the old design and show nowhere, so editing them 
 ### Add a project
 
 1. Create `content/projects/<id>.json`. Copy `oxblood-drill.json` for the full shape: `title`, `category`, `focus`, `facts`, `description`, `headerImage`, `headerImageSize`, `sections` (each with `title`, `content`, optional `figure` and `bullets`), `gallery`, optional `githubUrl`.
-2. Put images in `assets/images/projects/<id>/`, as WebP, or SVG for diagrams.
+2. Put images in `assets/images/projects/<id>/`, as WebP. Use only images from the project's repo or site; with none, leave out `image` and `headerImage`.
 3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`.
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
 
@@ -213,13 +213,13 @@ The owner also decided these, so do not change them unless asked:
 
 - The page links stay behind the "Menu" button on every screen size. Links in the top bar on desktop were tried and undone.
 - Both profile badges, TryHackMe and Hack The Box, stay on the home page.
+- Projects use only real images from their own repository or website, never generated covers or diagrams. A project without one shows no picture. Project cards are two per row.
 
 When changing the design:
 
 - Style with Tailwind classes and the theme colours (`bg-primary`, `text-brand`, `text-muted-foreground`), not fixed colours.
 - `--primary` (`#e10600`) fills areas and buttons. `--brand` colours text and is lighter in dark mode so that it stays readable.
 - Check every change in light and dark. The page follows the device until the visitor uses the toggle.
-- The diagrams and cover cards use the same red: `scripts/diagrams/make_diagrams.py` and `scripts/covers/make_covers.py`.
 - Reuse `parts.tsx` before writing something new.
 
 ## Motion
@@ -238,7 +238,7 @@ npm run build && npm run check && npm run check:types
 git status --short    # only the files you meant to change
 ```
 
-For anything visible, open the affected pages in a headless browser (Python Playwright). `scripts/covers` and `scripts/logo` already use it.
+For anything visible, open the affected pages in a headless browser (Python Playwright). `scripts/logo` already uses it.
 
 - Check about 1280px and 390px wide, with no console errors and no sideways scroll.
 - Use `reduced_motion='reduce'` for stable screenshots. Then run once with motion on, waiting about 5 seconds for the home intro.

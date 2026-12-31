@@ -12,8 +12,8 @@ export interface Study {
   githubUrl?: string;
   websiteUrl?: string;
   description: string;
-  headerImage: string;
-  headerImageSize: [number, number];
+  headerImage?: string;
+  headerImageSize?: [number, number];
   sections: { title: string; content: string[]; figure?: Figure; bullets?: string[] }[];
   gallery?: { image: string; caption?: string; width?: 'half' }[];
 }

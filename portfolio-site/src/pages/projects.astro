@@ -16,7 +16,7 @@ const filters = PROJECTS.filters.filter(({ id }) => id === 'all' || PROJECTS.ite
   <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Tools and labs I have built: a Docker security dashboard, web and binary testing tools, a cyber range and a Bad USB lab." />
   <section aria-label="Projects" class="flex flex-col gap-8 px-4 pb-20 md:px-8 lg:pb-32">
     <Filters target="project-list" label="Project categories" items={filters} />
-    <ul id="project-list" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <ul id="project-list" class="grid gap-4 md:grid-cols-2">
       {PROJECTS.items.map((project) => <ProjectCard project={project} full />)}
     </ul>
   </section>

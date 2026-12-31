@@ -53,9 +53,29 @@
         "featured": true
       },
       {
+        "id": "oxblood-drill",
+        "category": "infrastructure",
+        "image": "./assets/images/projects/oxblood/overview.webp",
+        "tags": [
+          "Cyber Range",
+          "Proxmox",
+          "Blue Team"
+        ],
+        "title": "OxBlood: A Cyber Drill Platform",
+        "summary": "Runs repeatable red-blue drills on Proxmox infrastructure.",
+        "tools": [
+          "Proxmox",
+          "FastAPI",
+          "PostgreSQL"
+        ],
+        "githubUrl": "https://github.com/aimansam/OXBLOOD-DRILL",
+        "description": "A Proxmox-backed cyber drill platform for running repeatable red-team and blue-team exercises, with scenarios, scoring and reports.",
+        "href": "./projects/oxblood-drill/",
+        "featured": true
+      },
+      {
         "id": "huss",
         "category": "web",
-        "image": "./assets/images/projects/huss/cover.webp",
         "tags": [
           "Web Security",
           "Bug Bounty"
@@ -74,7 +94,6 @@
       {
         "id": "ciss",
         "category": "research",
-        "image": "./assets/images/projects/ciss/cover.webp",
         "tags": [
           "Reverse Engineering",
           "Binary Analysis"
@@ -88,27 +107,6 @@
         "githubUrl": "https://github.com/aimansam/ciss",
         "description": "A Rust command-line tool for inspecting binaries during vulnerability research: it checks mitigations, flags risky code patterns and compares binaries across updates.",
         "href": "./projects/ciss/",
-        "featured": true
-      },
-      {
-        "id": "oxblood-drill",
-        "category": "infrastructure",
-        "image": "./assets/images/projects/oxblood/cover.webp",
-        "tags": [
-          "Cyber Range",
-          "Proxmox",
-          "Blue Team"
-        ],
-        "title": "OxBlood: A Cyber Drill Platform",
-        "summary": "Runs repeatable red-blue drills on Proxmox infrastructure.",
-        "tools": [
-          "Proxmox",
-          "Docker",
-          "Grafana"
-        ],
-        "githubUrl": "https://github.com/aimansam/OXBLOOD-DRILL",
-        "description": "A Proxmox-backed cyber drill platform for managing repeatable red-team and blue-team exercises, scenarios, telemetry, and operational reporting.",
-        "href": "./projects/oxblood-drill/",
         "featured": true
       },
       {

@@ -9,15 +9,19 @@
   "facts": [
     {
       "label": "Platform",
-      "value": "Dockerized Flask and API services"
+      "value": "FastAPI service with a React interface"
+    },
+    {
+      "label": "Data",
+      "value": "PostgreSQL"
     },
     {
       "label": "Infrastructure",
       "value": "Proxmox VE integration"
     },
     {
-      "label": "Visibility",
-      "value": "Prometheus and Grafana telemetry"
+      "label": "Access",
+      "value": "Wi-Fi access point and OpenVPN"
     },
     {
       "label": "Scope",
@@ -25,8 +29,8 @@
     }
   ],
   "githubUrl": "https://github.com/aimansam/OXBLOOD-DRILL",
-  "description": "A Proxmox-backed cyber drill platform for managing repeatable red-team and blue-team exercises, scenario definitions, telemetry, and operational reporting.",
-  "headerImage": "../assets/images/projects/oxblood/cover.webp",
+  "description": "A Proxmox-backed cyber drill platform for running repeatable red-team and blue-team exercises, with scenario definitions, team scoring and reports.",
+  "headerImage": "../assets/images/projects/oxblood/overview.webp",
   "sections": [
     {
       "title": "What I Built",
@@ -38,14 +42,15 @@
     {
       "title": "Architecture",
       "content": [
-        "The platform runs as a Docker Compose stack behind Traefik. A Flask portal serves the React interface and proxies API calls to a FastAPI backend. The backend keeps its state in PostgreSQL, Redis and MinIO, and controls Proxmox VE to build and reset the training range. Prometheus, Alertmanager and Grafana watch the stack."
+        "One container serves both the React interface and the FastAPI REST API, and keeps its data in PostgreSQL: exercises, players, the score ledger and an audit log. The runner inside it drives Proxmox VE over its API to clone templates or restore clean snapshots, set up networks and seed files and flags.",
+        "Players bring their own machines and join through a Wi-Fi access point on the Proxmox host and OpenVPN, or an optional Tailscale or relay path."
       ],
       "figure": {
-        "image": "../assets/images/projects/oxblood/architecture.svg",
-        "alt": "Architecture diagram: players and referees reach Traefik, the Flask portal and the FastAPI backend inside a Docker Compose stack. The backend uses PostgreSQL, Redis and MinIO, and controls Proxmox VE, which hosts the red team, blue team and scenario machines. Prometheus, Alertmanager and Grafana provide observability.",
-        "caption": "Architecture of the platform, drawn from its Docker Compose file and README.",
-        "width": 1000,
-        "height": 520
+        "image": "../assets/images/projects/oxblood/architecture.webp",
+        "alt": "Architecture diagram: players' devices join through the Proxmox host's Wi-Fi access point and OpenVPN, or an optional Tailscale or relay path. One API container holds the web UI, the REST API and the exercise runner, and uses PostgreSQL. The runner controls Proxmox VE: the VPN gateway, snapshot restore, networks, the guest agent, console access and the drill VMs.",
+        "caption": "Architecture, from the project's repository.",
+        "width": 1865,
+        "height": 1253
       }
     },
     {
@@ -54,11 +59,11 @@
         "A drill holds up to 20 players in 2, 4 or 6 teams. Rounds swap sides, so every team attacks once and defends once, and the points from all rounds are added up."
       ],
       "figure": {
-        "image": "../assets/images/projects/oxblood/drill-flow.svg",
-        "alt": "Flow diagram of a drill in seven steps: create the exercise, set up teams, plan rounds, prepare the range, start a round, play and score, then finish and reset. After the reset the next round starts again, and referees can adjust points with a written reason while a round is played.",
-        "caption": "The life of a drill, from creating the exercise to resetting the range between rounds.",
-        "width": 1000,
-        "height": 440
+        "image": "../assets/images/projects/oxblood/exercise-lifecycle.webp",
+        "alt": "Diagram of the life of an exercise in four stages: plan (scenario and the new exercise wizard), prepare the range (preflight, networks, clone or restore snapshots, boot, seed, validate), play (rounds with sides swapped, flags scored in the ledger, referee, live map and scoreboard) and finish (stop, clean up, delete exercise accounts, report and debrief).",
+        "caption": "The life of an exercise, from the project's repository.",
+        "width": 1923,
+        "height": 952
       },
       "bullets": [
         "Flags get a new value at the start of every round and are written to the machines first, so a flag from an earlier round never scores.",
@@ -72,13 +77,38 @@
       "title": "Engineering and Security Value",
       "content": [
         "Isolation is tested, not assumed. A script runs from inside the red-team machines and checks that the Proxmox web interface and SSH cannot be reached, and a dry-run tool builds a range, validates every VM and tears it down before an event.",
-        "The platform is built to be operated. It has a health endpoint, a database backup script, and Prometheus alert rules routed through Alertmanager to Discord, Telegram or email."
+        "The platform is built to be operated. It has health and readiness checks, Prometheus-format metrics for any scraper, nightly database backups, and upgrades that roll back to the previous image if the new one fails its health check."
       ]
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "image": "../assets/images/projects/oxblood/live-range.webp",
+      "caption": "Live range map: every machine, link and VLAN, with its state (demo data)."
+    },
+    {
+      "image": "../assets/images/projects/oxblood/scoreboard.webp",
+      "caption": "Scoreboard: points per team and round.",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/oxblood/new-exercise.webp",
+      "caption": "New exercise: from scenario to running range in six steps.",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/oxblood/exercise.webp",
+      "caption": "Exercise details: range, players and lifecycle controls.",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/oxblood/player-map.webp",
+      "caption": "Player map: only the machines their team can reach.",
+      "width": "half"
+    }
+  ],
   "headerImageSize": [
-    1200,
-    742
+    1440,
+    900
   ]
 }

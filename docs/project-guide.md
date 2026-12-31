@@ -63,7 +63,7 @@ You only write JSON. `npm run build` creates each case-study page, so there is n
 - `facts`: label and value pairs in the sidebar.
 - `githubUrl`: optional. Adds a "View source on GitHub" button.
 - `websiteUrl`: optional. Adds a "Visit website" button, for a project with its own site or demo.
-- `headerImageSize`: the image's real width and height, so the page does not jump while it loads.
+- `headerImage` and `headerImageSize`: optional. The picture at the top and its real width and height, so the page does not jump while it loads. Leave both out when the project has no real image.
 - `sections`: `figure` and `bullets` are optional. Text is plain text; Markdown and HTML are not rendered.
 - `gallery`: optional extra images, each `{ "image": "...", "caption": "...", "width": "half" }`. Leave out `width` for full width. The section is hidden when there are no images besides the header.
 
@@ -111,9 +111,9 @@ Add the `id` to `featuredProjects.ids` in `content/site/index.json`. The home pa
 
 ## Images
 
-- Use WebP for photos and screenshots, and SVG for diagrams.
-- Covers are 1200 x 742 on the newer projects.
-- `scripts/diagrams/make_diagrams.py` generates the existing diagrams and `scripts/covers/make_covers.py` the title-card covers, if you want a matching style.
+- Use only real images: screenshots, photos and diagrams from the project's own repository or website. Do not make title cards or diagrams for a project. A project without a real image has no `image` on its card and no `headerImage`; both then show without a picture.
+- Use WebP for photos and screenshots.
+- `scripts/diagrams/make_diagrams.py` makes the one remaining generated diagram, on the unlisted enterprise-homelab page.
 
 ## Preview
 

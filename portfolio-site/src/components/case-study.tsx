@@ -6,10 +6,10 @@ import { link, url } from '@/lib/links';
 import type { Study } from '@/lib/projects';
 
 const Header = ({ study }: { study: Study }) => {
-  const [width, height] = study.headerImageSize;
+  const [width, height] = study.headerImageSize ?? [];
   const background = PROJECTS.items.find(({ id }) => id === study.id)?.imageBackground;
   return (
-    <header className="grid items-center gap-x-16 gap-y-10 px-4 pt-28 pb-16 md:px-8 md:pt-40 lg:grid-cols-[7fr_5fr] lg:pb-24">
+    <header className={cn('grid items-center gap-x-16 gap-y-10 px-4 pt-28 pb-16 md:px-8 md:pt-40 lg:pb-24', study.headerImage && 'lg:grid-cols-[7fr_5fr]')}>
       <div className="flex flex-col items-start gap-6">
         <a href="/projects.html" className="text-muted-foreground underline-offset-4 hover:text-brand hover:underline">← Back to projects</a>
         <p className="text-lg font-medium text-brand md:text-xl">{study.category}</p>
@@ -23,9 +23,11 @@ const Header = ({ study }: { study: Study }) => {
           </div>
         )}
       </div>
-      <div className={cn('overflow-hidden rounded-2xl', background && 'py-16')} style={{ background }}>
-        <img src={url(study.headerImage)} alt={study.title} width={width} height={height} className="mx-auto w-full rounded-2xl" style={{ maxWidth: width }} />
-      </div>
+      {study.headerImage && (
+        <div className={cn('overflow-hidden rounded-2xl', background && 'py-16')} style={{ background }}>
+          <img src={url(study.headerImage)} alt={study.title} width={width} height={height} className="mx-auto w-full rounded-2xl" style={{ maxWidth: width }} />
+        </div>
+      )}
     </header>
   );
 };

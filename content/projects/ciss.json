@@ -30,11 +30,6 @@
   ],
   "githubUrl": "https://github.com/aimansam/ciss",
   "description": "A Rust command-line tool for inspecting binaries during vulnerability research: it checks mitigations, flags risky code patterns and compares binaries across updates.",
-  "headerImage": "../assets/images/projects/ciss/cover.webp",
-  "headerImageSize": [
-    1200,
-    742
-  ],
   "sections": [
     {
       "title": "What I Built",
@@ -60,6 +55,5 @@
         "The tool is split into three crates (core parsing, analysis and the command line) and uses rayon for parallel scans. A JSON output mode makes the results easy to feed into scripts and other tools."
       ]
     }
-  ],
-  "gallery": []
+  ]
 }

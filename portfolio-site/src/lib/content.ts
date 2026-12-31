@@ -21,7 +21,7 @@ export const HOME = home;
 export const NAV = navigation.navigation;
 export const FOOTER = footer.footer;
 /** Optional fields are listed here, because the types otherwise come from whatever the current cards use. */
-export type Project = Omit<(typeof projects.projects.items)[number], 'githubUrl'> & { githubUrl?: string; imageBackground?: string };
+export type Project = Omit<(typeof projects.projects.items)[number], 'githubUrl' | 'image'> & { githubUrl?: string; image?: string; imageBackground?: string };
 export const PROJECTS = { ...projects.projects, items: projects.projects.items as Project[] };
 export const POSTS = blog.blogPreview.items;
 /** The newest Research post. The image is empty when the post has no public one. */

@@ -26,11 +26,6 @@
   ],
   "githubUrl": "https://github.com/aimansam/huss",
   "description": "A fast Rust toolkit for authorised web testing that runs the usual bug bounty workflow, from finding subdomains to writing the report, in one pipeline.",
-  "headerImage": "../assets/images/projects/huss/cover.webp",
-  "headerImageSize": [
-    1200,
-    742
-  ],
   "sections": [
     {
       "title": "What I Built",
@@ -57,6 +52,5 @@
         "Findings are written up in Markdown or JSON with a CVSS 3.1 score, CWE, proof of concept and remediation advice, so a confirmed issue can go straight into a report."
       ]
     }
-  ],
-  "gallery": []
+  ]
 }
