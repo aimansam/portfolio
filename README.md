@@ -86,8 +86,7 @@ content/
     ├── enterprise-homelab.json
     ├── bad-usb-lab.json
     ├── oxblood-drill.json
-    ├── security-tooling.json
-    └── wifi-audit-lab.json
+    └── security-tooling.json
 ```
 
 **Adding a blog post:** drop a Markdown file in `content/blog/posts/` and push. No header needed.

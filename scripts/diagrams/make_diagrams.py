@@ -170,13 +170,6 @@ method('assets/images/projects/bad-usb-lab/payload-workflow.svg', 'Bad USB paylo
   ('Indicators', ['Host events defenders', 'should watch for'])],
  'Defender controls that interrupt it', ['Device control policy', 'Application allow-listing', 'Endpoint monitoring', 'User awareness'])
 
-method('assets/images/projects/wifi-audit-lab/audit-workflow.svg', 'Wireless audit workflow',
- 'Five steps: reconnaissance of nearby networks, packet capture and inspection, analysis of misconfigurations and encryption posture, simulation of rogue access points, deauthentication and credential capture in a safe audit context, then a report that pairs findings with remediation. Remediation themes: encryption, client isolation, SSID trust, monitoring and user training.',
- [('Recon', ['Discover nearby', 'networks and clients']), ('Capture', ['Packet capture and', 'inspection']),
-  ('Analyze', ['Misconfigurations and', 'encryption posture']), ('Simulate', ['Rogue AP, deauth,', 'credential capture']),
-  ('Report', ['Findings paired with', 'remediation steps'])],
- 'What the report recommends', ['Encryption', 'Client isolation', 'SSID trust', 'Monitoring', 'User training'])
-
 # ---------- home lab roles and loop ----------
 s = head(1000, 500, 'Enterprise home lab: roles and the test-and-detect loop', 'Attacker systems test a segmented enterprise network made of a domain controller, user workstations and Linux servers. Logs forward to logging and monitoring nodes with SIEM visibility. A loop of five steps improves detections: build the environment, introduce a vulnerable path, test exploitation, observe telemetry, refine detections.')
 s += box(30, 95, 160, 90, ['Attacker', 'systems'], bold_first=False, size=16)

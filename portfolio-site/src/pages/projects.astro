@@ -9,14 +9,14 @@ const filters = PROJECTS.filters.filter(({ id }) => id === 'all' || PROJECTS.ite
 <Page
   path="/projects.html"
   title="Projects | Aiman Sam"
-  description="Explore Aiman Sam's security and development projects including enterprise homelabs, USB security research, and wireless audit labs."
+  description="Explore Aiman Sam's security and development projects including a cyber range platform, enterprise homelabs and USB security research."
   image={new URL("/assets/images/projects/enterprise-homelab/homelab.webp", Astro.site).href}
   imageAlt="Enterprise homelab"
 >
-  <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Labs and tools I have built: a cyber range platform, a Bad USB lab and a wireless audit lab." />
+  <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Labs and tools I have built: a cyber range platform and a Bad USB lab." />
   <section aria-label="Projects" class="flex flex-col gap-8 px-4 pb-20 md:px-8 lg:pb-32">
     <Filters target="project-list" label="Project categories" items={filters} />
-    <ul id="project-list" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <ul id="project-list" class="grid gap-4 md:grid-cols-2">
       {PROJECTS.items.map((project) => <ProjectCard project={project} full />)}
     </ul>
   </section>

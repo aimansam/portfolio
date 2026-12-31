@@ -52,25 +52,6 @@
         "featured": false
       },
       {
-        "id": "wifi-audit-lab",
-        "category": "wireless",
-        "image": "./assets/images/projects/wifi-audit-lab/pineapple.webp",
-        "tags": [
-          "Wireless",
-          "Audit"
-        ],
-        "title": "Wireless Audit Lab",
-        "summary": "Audits wireless trust, traffic, and rogue infrastructure.",
-        "tools": [
-          "Wi-Fi auditing",
-          "Packet capture",
-          "Rogue AP simulation"
-        ],
-        "description": "A wireless assessment project built to study Wi-Fi attack surfaces, identify insecure configurations, and simulate realistic audit scenarios involving rogue infrastructure, packet capture, and user-impact testing.",
-        "href": "./projects/wifi-audit-lab/",
-        "featured": false
-      },
-      {
         "id": "oxblood-drill",
         "category": "infrastructure",
         "image": "./assets/images/projects/oxblood/cover.webp",

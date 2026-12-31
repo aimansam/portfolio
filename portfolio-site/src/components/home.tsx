@@ -107,7 +107,7 @@ const Projects = () => {
         <Heading id="projects-title">{heading}</Heading>
         <More href={viewAllHref} label={viewAllLabel} />
       </div>
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 md:grid-cols-2">
         {items.map((project) => <ProjectCard key={project.id} project={project} />)}
       </ul>
     </section>
