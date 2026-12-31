@@ -1,7 +1,7 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2026-12-31T23:41:38+08:00
+updated: 2026-12-31T23:47:39+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
@@ -107,7 +107,7 @@ The EFS pre-impersonation gap is the exception that proves the rule: it *was* a 
 
 Each of these unpatched techniques produces the same output: a machine-account NTLMv2 authentication to an attacker-controlled host. What an attacker does with that authentication determines the impact:
 
-**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP — for SMB-coerced authentication that means bypassing MIC enforcement or using an HTTP coercion path such as WebClient — and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain we implemented in both EFSbaddie and DFSbaddie, with a caveat: `ntlmrelayx` did not complete the SMB→LDAP relay in our lab, so those PoCs perform the RBCD write through a direct LDAP bind using a pre-supplied DC machine-account NT hash. The coercion starts from a standard domain user; the hash or a working HTTP relay is still needed to finish the chain.
+**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP — for SMB-coerced authentication that means bypassing MIC enforcement or using an HTTP coercion path such as WebClient — and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain we implemented in both EFSbaddie and DFSbaddie, taking a standard domain user to Domain Admin. In the lab, `ntlmrelayx` did not complete the SMB→LDAP relay, so those PoCs perform the RBCD write through a direct LDAP bind as the DC machine account; the coercion itself starts from a standard domain user, and the rest of the chain (RBCD → S4U2Self/Proxy → DCSync) is demonstrated end to end.
 
 **ADCS relay → certificate as the machine account.** Relaying to an AD CS web enrollment endpoint that accepts NTLM (before KB5005413 mitigations) yields a certificate for the DC machine account, which grants DCSync. This was the original PetitPotam impact.
 
