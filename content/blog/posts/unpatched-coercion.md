@@ -1,7 +1,7 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2027-01-01T02:40:53+08:00
+updated: 2027-01-01T02:58:28+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
@@ -114,6 +114,17 @@ Each of these unpatched techniques produces the same output: a machine-account N
 **NTLMv2 cracking.** The captured hash can be attacked offline. Machine-account passwords are long and random, so this is impractical in most cases — but the hash material itself proves the coercion occurred.
 
 The relay-side mitigations (LDAP signing, LDAP channel binding, EPA, SMB signing) reduce the attack surface significantly. Windows Server 2025 ships many of these as defaults. But "significantly reduced" is not "eliminated" — and environments that haven't upgraded, or that have exceptions for compatibility, remain vulnerable to the full chain.
+
+### Does relay-to-RBCD work on default Windows Server 2025?
+
+Not on a fresh 2025 deployment. Coercion still works by default — PrinterBug only needs the Spooler service running and a valid domain account — but converting it into RBCD depends on the LDAP relay leg:
+
+1. **LDAP relay is blocked by default on new AD deployments.** Server 2025 requires LDAP signing/sealing by default for new Active Directory deployments, and LDAP channel binding defaults to Enabled – When Supported. The classic unsigned LDAP relay that a permissive lab allows no longer succeeds by default.
+2. **SMB→LDAP cross-protocol relay is not clean anyway.** SMB-coerced NTLM carries MIC/cross-protocol checks; targeting LDAP usually requires an HTTP/WebClient coercion path, and WebClient is not running by default on Windows Server. This is why `ntlmrelayx` did not complete the relay in our lab.
+3. **RBCD prerequisites remain default-friendly.** `ms-DS-MachineAccountQuota = 10` lets a standard user create an attacker machine account, and in our lab the DC machine account could write its own `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute. S4U2Self/S4U2Proxy and DCSync work once RBCD is written.
+4. **Where it still works:** domains upgraded from older Windows versions that kept LDAP signing negotiated (`LDAPServerIntegrity = 1`) and channel binding unset, or a DC with a compatibility exception; a weak LDAP/AD CS endpoint combined with an HTTP coercion path. Surviving SMB relay targets are mostly non-DC member servers, since Server 2025 requires outbound SMB signing only, not inbound on every server.
+
+So on a clean Server 2025 DC, the coercion primitive survives but the relay-to-RBCD chain is no longer expected to work by default. Our Server 2022 lab DC — which had `LDAPServerIntegrity = 1` and no channel binding enforcement — left the relay target open; that is the configuration the new 2025 defaults break.
 
 ## The Gap That Remains
 
