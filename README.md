@@ -86,7 +86,6 @@ content/
     ├── bad-usb-lab.json
     ├── captain.json
     ├── ciss.json
-    ├── enterprise-homelab.json
     ├── huss.json
     ├── oxblood-drill.json
     └── security-tooling.json
