@@ -113,7 +113,6 @@ Add the `id` to `featuredProjects.ids` in `content/site/index.json`. The home pa
 
 - Use only real images: screenshots, photos and diagrams from the project's own repository or website. Do not make title cards or diagrams for a project. A project without a real image has no `image` on its card and no `headerImage`; both then show without a picture.
 - Use WebP for photos and screenshots.
-- `scripts/diagrams/make_diagrams.py` makes the one remaining generated diagram, on the unlisted enterprise-homelab page.
 
 ## Preview
 
