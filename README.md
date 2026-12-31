@@ -87,8 +87,7 @@ content/
     ├── captain.json
     ├── ciss.json
     ├── huss.json
-    ├── oxblood-drill.json
-    └── security-tooling.json
+    └── oxblood-drill.json
 ```
 
 **Adding a blog post:** drop a Markdown file in `content/blog/posts/` and push. No header needed.
