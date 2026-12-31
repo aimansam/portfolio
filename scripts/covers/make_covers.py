@@ -19,8 +19,28 @@ def motif_ox():
             cells += f'<rect x="{x}" y="{y}" width="92" height="92" rx="12" fill="{fill}" stroke="{INK}" stroke-width="6"/>'
     return f'<svg viewBox="0 0 380 380" width="380" height="380"><rect x="4" y="4" width="372" height="372" rx="22" fill="none" stroke="{INK}" stroke-width="4" stroke-dasharray="14 10"/>{cells}</svg>'
 
+def motif_ciss():
+    s = ''
+    for r in range(6):
+        for c in range(6):
+            x, y = 22 + c * 58, 22 + r * 58
+            fill = ACCENT if (r, c) in [(2, 3), (3, 3)] else ('#ffffff' if (r + c) % 2 else INK)
+            s += f'<rect x="{x}" y="{y}" width="46" height="46" rx="8" fill="{fill}" stroke="{INK}" stroke-width="5"/>'
+    return f'<svg viewBox="0 0 380 380" width="380" height="380">{s}</svg>'
+
+def motif_huss():
+    ys = [60, 130, 200, 270, 340]
+    ws = [340, 280, 220, 160, 100]
+    s = ''
+    for i, (y, w) in enumerate(zip(ys, ws)):
+        fill = ACCENT if i == 4 else ('#ffffff' if i % 2 else SOFT)
+        s += f'<rect x="{190 - w / 2}" y="{y - 26}" width="{w}" height="46" rx="10" fill="{fill}" stroke="{INK}" stroke-width="5"/>'
+    return f'<svg viewBox="0 0 380 380" width="380" height="380">{s}</svg>'
+
 COVERS = [
     dict(path='assets/images/projects/oxblood/cover.webp', kicker='Infrastructure / Cyber range', title='OxBlood', sub='Cyber drill platform', chips=['Proxmox', 'Docker', 'Grafana'], motif=motif_ox()),
+    dict(path='assets/images/projects/ciss/cover.webp', kicker='Research / Rust', title='ciss', sub='Binary inspection tool', chips=['PE', 'ELF', 'Mach-O'], motif=motif_ciss()),
+    dict(path='assets/images/projects/huss/cover.webp', kicker='Web security / Rust', title='huss', sub='Web testing toolkit', chips=['Recon', 'Crawl', 'Scan', 'Report'], motif=motif_huss()),
 ]
 
 def page(c):

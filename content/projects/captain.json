@@ -1,0 +1,82 @@
+{
+  "title": "Captain: Docker Security Dashboard",
+  "category": "Defensive / Container Security",
+  "focus": [
+    "Docker Hardening",
+    "Vulnerability Scanning",
+    "Self-Hosted"
+  ],
+  "facts": [
+    {
+      "label": "Stack",
+      "value": "Node.js, React and SQLite"
+    },
+    {
+      "label": "Scanning",
+      "value": "Trivy image scans"
+    },
+    {
+      "label": "Patching",
+      "value": "Patched images built with copa, with rollback"
+    },
+    {
+      "label": "Packaging",
+      "value": "One container for amd64 and arm64"
+    },
+    {
+      "label": "License",
+      "value": "MIT"
+    }
+  ],
+  "githubUrl": "https://github.com/aimansam/captain",
+  "websiteUrl": "https://captain.aimansam.my/",
+  "description": "A small self-hosted dashboard that scores the security of a Docker host, explains each risky setting, and shows the Compose change that fixes it.",
+  "headerImage": "../assets/images/projects/captain/dashboard-dark.webp",
+  "headerImageSize": [
+    1600,
+    1075
+  ],
+  "sections": [
+    {
+      "title": "What I Built",
+      "content": [
+        "Captain is a lightweight alternative to Portainer with security at the centre. It gives a Docker host a security score out of 100 and a \"Fix first\" list, so the riskiest problems are dealt with before anything else.",
+        "Each check covers a common container mistake, such as privileged containers, a mounted Docker socket, database ports open to the network or processes running as root, and shows the exact Compose change that fixes it."
+      ]
+    },
+    {
+      "title": "Scanning and patching",
+      "content": [
+        "Images are scanned for known vulnerabilities with Trivy. When a fix exists, Captain can build a patched copy of the image with copa and roll back if the update causes trouble."
+      ],
+      "bullets": [
+        "Compose projects: create, edit with a reviewed diff and undo, deploy and rebuild.",
+        "Containers, logs, ports, cleanup with a preview, and self-update.",
+        "Users and roles (viewer, operator, admin) with a record of every action."
+      ]
+    },
+    {
+      "title": "Architecture",
+      "content": [
+        "Captain is a modular monolith: one Node.js process and one React bundle built with Vite, with its data in SQLite through node:sqlite. It ships as a single container with no database server and no agent, for amd64 and arm64.",
+        "Because it mounts the Docker socket, it is meant to stay on a private network rather than the open internet. A demo mode with sample data shows the interface without touching a real host."
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "image": "../assets/images/projects/captain/security-score.webp",
+      "caption": "Security score with the \"Fix first\" list (demo data)."
+    },
+    {
+      "image": "../assets/images/projects/captain/patch.webp",
+      "caption": "Updates and patched images, with rollback (demo data).",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/captain/compose.webp",
+      "caption": "Editing a Compose project with a reviewed diff (demo data).",
+      "width": "half"
+    }
+  ]
+}

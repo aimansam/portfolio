@@ -1,0 +1,62 @@
+{
+  "title": "huss: Web Testing Toolkit",
+  "category": "Web Security / Tooling",
+  "focus": [
+    "Reconnaissance",
+    "Web Scanning",
+    "Rust"
+  ],
+  "facts": [
+    {
+      "label": "Language",
+      "value": "Rust, one binary"
+    },
+    {
+      "label": "Scanning",
+      "value": "13 vulnerability check modules"
+    },
+    {
+      "label": "Safety",
+      "value": "Scope checks and request limits"
+    },
+    {
+      "label": "Reports",
+      "value": "Markdown and JSON with CVSS 3.1 and CWE"
+    }
+  ],
+  "githubUrl": "https://github.com/aimansam/huss",
+  "description": "A fast Rust toolkit for authorised web testing that runs the usual bug bounty workflow, from finding subdomains to writing the report, in one pipeline.",
+  "headerImage": "../assets/images/projects/huss/cover.webp",
+  "headerImageSize": [
+    1200,
+    742
+  ],
+  "sections": [
+    {
+      "title": "What I Built",
+      "content": [
+        "huss brings the steps of a web test into one tool. Its auto pipeline finds subdomains, checks them for takeover, probes the live hosts, crawls them and then scans what it found."
+      ],
+      "bullets": [
+        "Subdomain discovery from public sources, and takeover checks for over 20 services.",
+        "HTTP probing with technology detection.",
+        "A crawler that collects URLs, forms, parameters, JavaScript files and API endpoints.",
+        "Checks for issues such as XSS, SQL injection, SSRF, open redirects, CORS and missing security headers."
+      ]
+    },
+    {
+      "title": "Testing safely",
+      "content": [
+        "A bounty mode only touches targets that are in the programme's scope, with a request budget, a cap per host and a time limit. A plan-only option shows what would run before anything is sent, and profiles range from safe to intrusive.",
+        "Traffic can be sent through an HTTP proxy for manual follow-up."
+      ]
+    },
+    {
+      "title": "Reporting",
+      "content": [
+        "Findings are written up in Markdown or JSON with a CVSS 3.1 score, CWE, proof of concept and remediation advice, so a confirmed issue can go straight into a report."
+      ]
+    }
+  ],
+  "gallery": []
+}

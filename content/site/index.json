@@ -104,8 +104,10 @@
     "viewAllHref": "./projects.html",
     "viewAllLabel": "All projects",
     "ids": [
-      "oxblood-drill",
-      "bad-usb-lab"
+      "captain",
+      "huss",
+      "ciss",
+      "oxblood-drill"
     ]
   },
   "latestPosts": {

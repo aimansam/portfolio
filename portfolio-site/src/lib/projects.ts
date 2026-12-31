@@ -10,6 +10,7 @@ export interface Study {
   focus: string[];
   facts: { label: string; value: string }[];
   githubUrl?: string;
+  websiteUrl?: string;
   description: string;
   headerImage: string;
   headerImageSize: [number, number];

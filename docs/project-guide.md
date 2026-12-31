@@ -62,6 +62,7 @@ You only write JSON. `npm run build` creates each case-study page, so there is n
 - `focus`: short tags under the description.
 - `facts`: label and value pairs in the sidebar.
 - `githubUrl`: optional. Adds a "View source on GitHub" button.
+- `websiteUrl`: optional. Adds a "Visit website" button, for a project with its own site or demo.
 - `headerImageSize`: the image's real width and height, so the page does not jump while it loads.
 - `sections`: `figure` and `bullets` are optional. Text is plain text; Markdown and HTML are not rendered.
 - `gallery`: optional extra images, each `{ "image": "...", "caption": "...", "width": "half" }`. Leave out `width` for full width. The section is hidden when there are no images besides the header.

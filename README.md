@@ -83,8 +83,11 @@ content/
 ├── blog/
 │   └── posts/               # One folder per post: <slug>/index.md + its images
 └── projects/                # Project case studies (one JSON per project)
-    ├── enterprise-homelab.json
     ├── bad-usb-lab.json
+    ├── captain.json
+    ├── ciss.json
+    ├── enterprise-homelab.json
+    ├── huss.json
     ├── oxblood-drill.json
     └── security-tooling.json
 ```

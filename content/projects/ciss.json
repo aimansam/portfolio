@@ -1,0 +1,65 @@
+{
+  "title": "ciss: Binary Inspection Tool",
+  "category": "Security Research / Reverse Engineering",
+  "focus": [
+    "Binary Analysis",
+    "Patch Diffing",
+    "Rust"
+  ],
+  "facts": [
+    {
+      "label": "Language",
+      "value": "Rust, one binary"
+    },
+    {
+      "label": "Formats",
+      "value": "PE, ELF and Mach-O"
+    },
+    {
+      "label": "Architectures",
+      "value": "x86, x86-64, ARM, AArch64, MIPS"
+    },
+    {
+      "label": "Disassembly",
+      "value": "Capstone"
+    },
+    {
+      "label": "License",
+      "value": "MIT"
+    }
+  ],
+  "githubUrl": "https://github.com/aimansam/ciss",
+  "description": "A Rust command-line tool for inspecting binaries during vulnerability research: it checks mitigations, flags risky code patterns and compares binaries across updates.",
+  "headerImage": "../assets/images/projects/ciss/cover.webp",
+  "headerImageSize": [
+    1200,
+    742
+  ],
+  "sections": [
+    {
+      "title": "What I Built",
+      "content": [
+        "ciss speeds up the first pass over a binary during bug bounty research. It runs ten analysis passes in parallel and ranks what it finds, so time goes to the code most likely to matter."
+      ],
+      "bullets": [
+        "Hardening checks: NX, PIE, stack canaries, RELRO and FORTIFY, plus CFG, /GS, SafeSEH and Authenticode for PE files.",
+        "Driver, service and import analysis, cross-references and vtables.",
+        "Format-string, crypto, string and hard-coded secret checks.",
+        "Disassembly with Capstone, and reports as HTML or an MSRC submission template."
+      ]
+    },
+    {
+      "title": "Patch diffing",
+      "content": [
+        "ciss can snapshot a system's binaries before and after an update, list what changed and scan only the changed files, which shows where an update touched the code."
+      ]
+    },
+    {
+      "title": "Design",
+      "content": [
+        "The tool is split into three crates (core parsing, analysis and the command line) and uses rayon for parallel scans. A JSON output mode makes the results easy to feed into scripts and other tools."
+      ]
+    }
+  ],
+  "gallery": []
+}

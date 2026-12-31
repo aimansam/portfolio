@@ -16,7 +16,12 @@ const Header = ({ study }: { study: Study }) => {
         <Words as="h1" className="text-5xl leading-[0.95] font-bold tracking-tighter text-balance md:text-7xl">{study.title}</Words>
         <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-relaxed">{study.description}</p>
         <Tags items={study.focus} />
-        {study.githubUrl && <a {...link(study.githubUrl)} className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>View source on GitHub</a>}
+        {(study.githubUrl || study.websiteUrl) && (
+          <div className="flex flex-wrap gap-3">
+            {study.githubUrl && <a {...link(study.githubUrl)} className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}>View source on GitHub</a>}
+            {study.websiteUrl && <a {...link(study.websiteUrl)} className={cn(buttonVariants({ size: 'lg', variant: 'outline' }), 'rounded-full')}>Visit website</a>}
+          </div>
+        )}
       </div>
       <div className={cn('overflow-hidden rounded-2xl', background && 'py-16')} style={{ background }}>
         <img src={url(study.headerImage)} alt={study.title} width={width} height={height} className="mx-auto w-full rounded-2xl" style={{ maxWidth: width }} />
