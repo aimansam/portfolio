@@ -4,7 +4,7 @@ import { cn } from 'cn';
 import type { CSSProperties, ElementType } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { FOOTER, HERO, NAV, PROJECTS } from '@/lib/content';
+import { FOOTER, HERO, NAV, type Project } from '@/lib/content';
 import { isExternal, link, url } from '@/lib/links';
 
 export const wrap = 'px-4 py-20 md:px-8 lg:py-32';
@@ -40,8 +40,6 @@ export const Tags = ({ items }: { items: string[] }) => (
     {items.map((tag) => <li key={tag}><Badge variant="secondary">{tag}</Badge></li>)}
   </ul>
 );
-
-type Project = (typeof PROJECTS.items)[number];
 
 /** `full` adds the topics and the GitHub link, for the projects page. */
 export const ProjectCard = ({ project, full = false }: { project: Project; full?: boolean }) => (

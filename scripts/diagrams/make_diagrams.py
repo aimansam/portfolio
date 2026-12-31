@@ -141,48 +141,6 @@ s += caption(622, 437, 'Next round: reset the range, then start again', 13, 700)
 s += packet('M132 92 H867 V272 H377 V420 H867 V272', last_delay() + 0.4, 8)
 save('assets/images/projects/oxblood/drill-flow.svg', s)
 
-# ---------- Durian pipeline ----------
-s = head(1000, 300, 'How Durian scans a target', 'A target URL goes to the crawler, which finds links and forms. The scanners test them for SQL injection, cross-site scripting, path traversal and sensitive files. Results go into a report. Session and cookie handling sits underneath the whole run.')
-s += box(30, 70, 150, 86, ['Target URL', 'authorized only'])
-s += arrow('M180 113 H235')
-s += box(235, 70, 190, 86, ['Crawler', 'finds links and forms'])
-s += arrow('M425 113 H480')
-inner = f'<rect x="480" y="50" width="290" height="126" rx="10" fill="{SOFT}" stroke="{INK}" stroke-width="2"/>\n'
-inner += f'<text x="625" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="{INK}">Scanner modules</text>\n'
-for i, m in enumerate(['SQL injection', 'Reflected XSS', 'Path traversal', 'Sensitive files']):
-    col = i % 2; row = i // 2; bx = 494 + col * 138; by = 96 + row * 38
-    inner += f'<rect x="{bx}" y="{by}" width="128" height="30" rx="6" fill="#ffffff" stroke="{INK}" stroke-width="1.5"/><text x="{bx+64}" y="{by+20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="{INK}">{m}</text>\n'
-s += g(inner)
-s += arrow('M770 113 H825')
-s += box(825, 70, 145, 86, ['Report', 'structured output'])
-inner = f'<rect x="235" y="205" width="535" height="52" rx="10" fill="#ffffff" stroke="{INK}" stroke-width="2" stroke-dasharray="7 6"/>\n'
-inner += f'<text x="502" y="227" text-anchor="middle" font-size="14" font-weight="800" fill="{INK}">Session and authentication handling</text><text x="502" y="246" text-anchor="middle" font-size="12.5" font-weight="500" fill="{MUTED}">cookies carry through the crawl and every check</text>\n'
-s += g(inner)
-s += dashed_link('M330 205 V156 M625 205 V176')
-s += packet('M105 113 H898', last_delay() + 0.3, 4)
-save('assets/images/projects/durian/pipeline.svg', s)
-
-# ---------- DIVIDE CTF build and deploy ----------
-s = head(800, 470, 'How the DIVIDE recipe challenge is built', 'A browser loads a static site and calls a JavaScript Pages Function on Cloudflare Pages. The function reads the flag from a Cloudflare secret. Code is pushed to GitHub, which redeploys Cloudflare Pages automatically. Locally the challenge runs with Wrangler, or with Flask in Docker for parity.')
-s += box(30, 150, 140, 80, ['Player', 'browser'], bold_first=False)
-s += group(230, 40, 540, 265, 'Cloudflare Pages')
-s += box(255, 80, 235, 76, ['Static site', 'HTML, CSS and JavaScript', '30 pre-built recipe cards'])
-s += arrow('M170 175 H200 V118 H255', 'page', 212, 108)
-s += box(255, 200, 235, 76, ['Pages Function', 'JavaScript API', 'serves content by day'])
-s += arrow('M200 175 V238 H255', 'API', 210, 258)
-s += box(540, 200, 205, 76, ['FLAG secret', 'environment variable,', 'not stored in the repo'], fill='#ffffff', dashed=True, size=14)
-s += dashed_link('M490 238 H540', arrowhead=True) + caption(515, 228, 'reads')
-s += group(30, 335, 740, 115, 'Build and deploy')
-s += box(50, 368, 150, 64, ['Local dev', 'Wrangler, or Flask'], size=14)
-s += arrow('M200 400 H240')
-s += box(240, 368, 170, 64, ['Build script', 'regenerates the HTML'], size=14)
-s += arrow('M410 400 H450')
-s += box(450, 368, 140, 64, ['GitHub', 'push to main'], size=14)
-s += arrow('M590 400 H630')
-s += box(630, 368, 125, 64, ['Auto deploy', 'Cloudflare Pages'], size=14)
-s += packet('M100 190 H200 V238 H372 H642', last_delay() + 0.3, 4)
-save('assets/images/projects/DIVIDE/build-and-deploy.svg', s)
-
 # ---------- generic five-step method diagram ----------
 def method(path, title, desc, steps, band_title, chips, h=330):
     s = head(1000, h, title, desc)

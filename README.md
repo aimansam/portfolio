@@ -85,10 +85,7 @@ content/
 └── projects/                # Project case studies (one JSON per project)
     ├── enterprise-homelab.json
     ├── bad-usb-lab.json
-    ├── divide-ctf-recipe.json
     ├── oxblood-drill.json
-    ├── web-vuln-scanner.json
-    ├── baby-c2.json
     ├── security-tooling.json
     └── wifi-audit-lab.json
 ```

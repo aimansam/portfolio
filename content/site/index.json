@@ -105,9 +105,8 @@
     "viewAllLabel": "All projects",
     "ids": [
       "oxblood-drill",
-      "web-vuln-scanner",
-      "divide-ctf-recipe",
-      "baby-c2"
+      "bad-usb-lab",
+      "wifi-audit-lab"
     ]
   },
   "latestPosts": {
