@@ -180,14 +180,25 @@ The "Latest find" block and the latest posts on the home page come from the gene
 
 Some fields are left over from the old design and show nowhere, so editing them changes nothing: `stats.items` and `contact.actions` in `index.json`, `story` and `certificates` in `about.json`, `links` in `footer.json`, `cta` in `navigation.json` (`set-email.js` still reads it), and the images in `certificates.json`.
 
+### Projects
+
+The site has five projects, each from one of the owner's GitHub repos: Captain (`captain`), OxBlood (`oxblood-drill`), huss, ciss and Bad USB (`bad-usb-lab`). Every case study is listed on the projects page; there are no hidden ones. The cards follow the order of `projects.items`, so keep cards with pictures next to each other (Captain and OxBlood, then huss and ciss, which have none). The home page shows `featuredProjects.ids` (four, two rows).
+
+Write a case study from the project's own README and docs, at the level of what the tool does. Leave out target or client names, bug bounty programmes, findings and the README's own claims about how many systems it was tested on. If the repo has changed, update the case study to match (OxBlood's architecture was rewritten this way).
+
 ### Add a project
 
-1. Create `content/projects/<id>.json`. Copy `oxblood-drill.json` for the full shape: `title`, `category`, `focus`, `facts`, `description`, `headerImage`, `headerImageSize`, `sections` (each with `title`, `content`, optional `figure` and `bullets`), `gallery`, optional `githubUrl`.
-2. Put images in `assets/images/projects/<id>/`, as WebP. Use only images from the project's repo or site; with none, leave out `image` and `headerImage`.
-3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`.
+1. Create `content/projects/<id>.json`. Copy `oxblood-drill.json` for the full shape: `title`, `category`, `focus`, `facts`, `description`, `sections` (each with `title`, `content`, optional `figure` and `bullets`), and optional `headerImage` with `headerImageSize`, `gallery`, `githubUrl` ("View source on GitHub") and `websiteUrl` ("Visit website").
+2. Put images in `assets/images/projects/<id>/`, as WebP: screenshots, photos or diagrams from the project's repo or site, and look at each one first (demo data only). With none, leave out the card's `image` and the case study's `headerImage`; the card and page then show no picture.
+3. Add a card to `projects.items` in `content/site/projects.json` with the same `id` and `href: "./projects/<id>/"`. Its `category` must match a filter `id`; filters with no cards are hidden.
 4. To feature it on the home page, add the `id` to `featuredProjects.ids` in `content/site/index.json`.
+5. Update the intro and description in `portfolio-site/src/pages/projects.astro` and the `content/projects/` list in `README.md`.
 
 The build creates the page and its sitemap entry. Every field is explained in [docs/project-guide.md](docs/project-guide.md).
+
+### Remove a project
+
+Delete `content/projects/<id>.json`, `assets/images/projects/<id>/`, its card in `projects.json`, its id in `featuredProjects.ids` and its line in `README.md`, then fix the intro and description in `projects.astro`. Check that nothing else uses its images: the projects page's share image is set in `projects.astro` (now Captain's screenshot). Its `projects/<id>/` address then returns 404; the owner has accepted that for every project removed so far.
 
 ### Change the blog's design
 
@@ -213,7 +224,7 @@ The owner also decided these, so do not change them unless asked:
 
 - The page links stay behind the "Menu" button on every screen size. Links in the top bar on desktop were tried and undone.
 - Both profile badges, TryHackMe and Hack The Box, stay on the home page.
-- Projects use only real images from their own repository or website, never generated covers or diagrams. A project without one shows no picture. Project cards are two per row.
+- Projects use only real images from their own repository or website, never generated title cards, covers or diagrams (the generator scripts were deleted). A project without one shows no picture. Project cards are two per row on every page.
 
 When changing the design:
 
