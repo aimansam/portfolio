@@ -1,15 +1,15 @@
 ---
 title: "NTLM Coercion in 2026: The Three Calls Microsoft Won't Patch"
 date: 2026-12-31T18:04:02+08:00
-updated: 2026-12-31T18:08:55+08:00
+updated: 2026-12-31T23:41:38+08:00
 categories: [Research]
 tags: [windows, privilege-escalation, smb, ntlm]
 summary: "Three authenticated RPC calls remain unpatched in 2026, while Microsoft hardens relay targets instead of fixing the coercion sources."
 ---
 
-It's late 2026. Microsoft has deprecated NTLM. Windows Server 2025 ships with LDAP channel binding on domain controllers, EPA on AD CS, mandatory SMB signing, and NTLMv1 removed entirely. The December 2026 cumulative update quietly closes a pre-impersonation coercion gap in EFS that had been open since March 2022. By every measure, the walls are going up.
+It's late 2026. Microsoft has deprecated NTLM. Windows Server 2025 enables LDAP channel binding and AD CS Extended Protection for Authentication by default (in "When Supported" mode), requires outbound SMB signing, and removes NTLMv1 entirely. The December 2026 cumulative update quietly closes a pre-impersonation coercion gap in EFS that had been open since March 2022. By every measure, the walls are going up.
 
-And yet, three RPC calls — each callable by any standard domain user, each triggering machine-account authentication to an attacker-controlled destination — remain exactly as they were. No CVE. No patch. No plan to fix them.
+And yet, three RPC calls — each callable by any standard domain user, each triggering machine-account authentication to an attacker-controlled destination — remain exactly as they were. No CVE. No patch. No sign of a fix.
 
 This is a survey of what's still open, what's been closed, and why the gap between the two matters more than either side admits.
 
@@ -23,7 +23,7 @@ The oldest of the living coercion primitives. In 2018, Lee Christensen and Will 
 
 Microsoft's response was clear: this is intended functionality [^2]. The Print Spooler is designed to notify clients about printer changes, and the notification mechanism involves connecting to the specified host. The fact that the connection authenticates as the machine account is a consequence of how Windows services operate, not a bug.
 
-Eight years later, the behavior is unchanged. Any domain controller running the Print Spooler — and many still do, because Group Policy processing historically depended on it — will authenticate to any host a standard user names. The mitigation has always been the same: disable the Print Spooler on domain controllers and other sensitive servers. No code fix exists, and none is planned.
+Eight years later, the behavior is unchanged. Any domain controller running the Print Spooler — and many still do, because the service remains enabled by default on Windows Server — will authenticate to any host a standard user names. The mitigation has always been the same: disable the Print Spooler on domain controllers and other sensitive servers. No code fix exists.
 
 **Protocol:** MS-RPRN, `\pipe\spoolss`
 **Authentication required:** Any valid domain account
@@ -33,7 +33,7 @@ Eight years later, the behavior is unchanged. Any domain controller running the 
 
 ### 2. DFSCoerce — MS-DFSNM (`\pipe\netdfs`)
 
-In June 2022, Filip Dragovic published DFSCoerce [^3], demonstrating that `NetrDfsRemoveStdRoot` and `NetrDfsAddRoot` — administrative operations in the Distributed File System Namespace Management protocol — trigger outbound machine-account authentication when given an attacker-controlled server name. The DFS Namespace service, running as SYSTEM, connects to the named server to perform a share-level lookup. On a domain controller, that means the DC machine account authenticates to whatever the caller specifies.
+In June 2022, Filip Dragovic published DFSCoerce [^3], demonstrating that `NetrDfsRemoveStdRoot` and `NetrDfsAddStdRoot` — administrative operations in the Distributed File System Namespace Management protocol — trigger outbound machine-account authentication when given an attacker-controlled server name. The DFS Namespace service, running as SYSTEM, connects to the named server to perform a share-level lookup. On a domain controller, that means the DC machine account authenticates to whatever the caller specifies.
 
 Microsoft's response was not a patch. Daniel Naim of the Microsoft Security team published a blog post [^4] on July 1, 2022 announcing that Defender for Identity would raise a high-severity alert when DFS-based coercion was detected against a domain controller. For remediation, Microsoft pointed administrators to KB5005413 [^5] — the PetitPotam mitigation advisory from July 2021 — stating that its guidance "will also prevent DFSCoerce and other NTLM attack methods."
 
@@ -51,14 +51,14 @@ We validated DFSCoerce on Windows Server 2022 build 20348.6019 — the December 
 
 The Event Log Remoting Protocol (MS-EVEN) [^6] exposes methods that accept UNC paths for log file backup and restore operations. When called with an attacker-controlled path, the Event Log service — running as SYSTEM — initiates an outbound SMB connection and authenticates as the machine account.
 
-This technique, sometimes called CheeseOunce, targets the `\pipe\eventlog` named pipe. Like PrinterBug and DFSCoerce, it requires only a standard domain account. Unlike ShadowCoerce (which requires local administrator membership), there is no access-control gate beyond basic domain authentication.
+This technique, sometimes called CheeseOunce, targets the `\pipe\eventlog` named pipe. Like PrinterBug and DFSCoerce, it requires only a standard domain account. Unlike ShadowCoerce (which requires local Administrators or Backup Operators membership), there is no access-control gate beyond basic domain authentication.
 
-Microsoft has not assigned a CVE, released a patch, or published guidance specific to this technique. The Event Log service is a core Windows component that cannot be disabled without significant operational impact — unlike the Print Spooler, which can be turned off on servers that don't need printing.
+Microsoft has not published a CVE, patch, or guidance specific to this technique. The Event Log service is a core Windows component that cannot be disabled without significant operational impact — unlike the Print Spooler, which can be turned off on servers that don't need printing.
 
 **Protocol:** MS-EVEN, `\pipe\eventlog`
 **Authentication required:** Any valid domain account
 **Coercion type:** SMB (machine-account NTLM to attacker host)
-**Microsoft status:** Unpatched — no CVE, no advisory, no detection
+**Microsoft status:** Unpatched — no CVE, no advisory, no public Microsoft response
 **CVE:** None
 
 ---
@@ -79,7 +79,7 @@ The File Server VSS Agent Service (MS-FSRVP) [^8] exposed coercion through `IsPa
 
 ### EFS Pre-Impersonation Gap (Our Finding)
 
-We discovered that `efslsaext.dll` calls `NetShareGetInfo` in its path validation function *before* `RpcImpersonateClient` — meaning the PetitPotam mitigation (impersonation + remote device check) doesn't cover the path resolution step. This was live from March 2022 through September 2026 across all cumulative updates. Microsoft silently fixed it in the December 2026 cumulative update (build 20348.6016) by gating the call behind a feature flag (`Feature_3063577914`, ID `63220467`) that routes to `LocalShareGetInfo` instead. No CVE was assigned.
+We discovered that `efslsaext.dll` calls `NetShareGetInfo` in its path validation function *before* `RpcImpersonateClient` — meaning the PetitPotam mitigation (impersonation + remote device check) doesn't cover the path resolution step. This was live from March 2022 through September 2026; we verified it on builds 20348.587 and 20348.5622, and the code remained unchanged across the cumulative updates in between. Microsoft silently fixed it in the December 2026 cumulative update (OS build 20348.6019, KB5143584; `efslsaext.dll` 10.0.20348.6016) by gating the call behind a feature flag (`Feature_3063577914`, ID `63220467`) that routes to `LocalShareGetInfo` instead. No CVE was assigned.
 
 ---
 
@@ -94,12 +94,12 @@ A pattern emerges when you line up the responses:
 | PetitPotam authenticated (2021) | By design — mitigations in KB5005413 | Never patched |
 | ShadowCoerce (2022) | CVE-2022-30154, security update | Patched Jun 2022 |
 | DFSCoerce (2022) | Detection + KB5005413 reference | Never patched |
-| CheeseOunce | No response | Never patched |
+| CheeseOunce | No public response | Never patched |
 | EFS pre-impersonation gap (ours) | Silent feature flag | Fixed Dec 2026, no CVE |
 
-Microsoft patches coercion when it crosses a specific threshold. The unauthenticated PetitPotam and ShadowCoerce both received CVEs and security updates. The pattern suggests the threshold is *unauthenticated* access or a clear deviation from the protocol's intended behavior.
+Microsoft patches coercion when it crosses a specific threshold. Unauthenticated PetitPotam and ShadowCoerce — the latter an access-control bypass rather than an unauthenticated primitive — both received CVEs and security updates. The pattern suggests the threshold is *unauthenticated* access or a clear deviation from the protocol's intended behavior.
 
-For techniques that require authentication — PrinterBug, DFSCoerce, authenticated PetitPotam, CheeseOunce — Microsoft's position is that the services are operating as designed. The caller is authenticated. The service is performing the network operation the protocol specifies. The fact that the caller chose a malicious destination is treated as a configuration problem, not a code defect.
+For techniques that require authentication — PrinterBug, DFSCoerce, authenticated PetitPotam, CheeseOunce — there has been no fix. Where Microsoft has responded (PrinterBug, DFSCoerce, authenticated PetitPotam), its position is that the services are operating as designed: the caller is authenticated, the service is performing the network operation the protocol specifies, and the fact that the caller chose a malicious destination is treated as a configuration problem, not a code defect. There is no public Microsoft position on CheeseOunce.
 
 The EFS pre-impersonation gap is the exception that proves the rule: it *was* a code defect (path validation making a network call before impersonation), and Microsoft fixed it — but silently, with a feature flag, and without a CVE.
 
@@ -107,9 +107,9 @@ The EFS pre-impersonation gap is the exception that proves the rule: it *was* a 
 
 Each of these unpatched techniques produces the same output: a machine-account NTLMv2 authentication to an attacker-controlled host. What an attacker does with that authentication determines the impact:
 
-**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain we demonstrated in both EFSbaddie and DFSbaddie — standard domain user to Domain Admin through a single RPC call.
+**RBCD + S4U2Self/Proxy → Domain Admin.** If the attacker can relay the DC machine-account NTLM to LDAP — for SMB-coerced authentication that means bypassing MIC enforcement or using an HTTP coercion path such as WebClient — and write the `msDS-AllowedToActOnBehalfOfOtherIdentity` attribute on the DC's computer object, they can impersonate any user to any service on the DC. This is the chain we implemented in both EFSbaddie and DFSbaddie, with a caveat: `ntlmrelayx` did not complete the SMB→LDAP relay in our lab, so those PoCs perform the RBCD write through a direct LDAP bind using a pre-supplied DC machine-account NT hash. The coercion starts from a standard domain user; the hash or a working HTTP relay is still needed to finish the chain.
 
-**ADCS relay → Certificate as any user.** Relaying to an AD CS web enrollment endpoint that accepts NTLM (before KB5005413 mitigations) yields a certificate for the DC machine account, which grants DCSync. This was the original PetitPotam impact.
+**ADCS relay → certificate as the machine account.** Relaying to an AD CS web enrollment endpoint that accepts NTLM (before KB5005413 mitigations) yields a certificate for the DC machine account, which grants DCSync. This was the original PetitPotam impact.
 
 **NTLMv2 cracking.** The captured hash can be attacked offline. Machine-account passwords are long and random, so this is impractical in most cases — but the hash material itself proves the coercion occurred.
 
@@ -129,7 +129,7 @@ As long as one relay target is misconfigured — an AD CS instance without EPA, 
 
 [^1]: Lee Christensen / Will Schroeder, [SpoolSample](https://github.com/leechristensen/SpoolSample) (2018), the original PrinterBug proof of concept using `RpcRemoteFindFirstPrinterChangeNotificationEx`.
 
-[^2]: Josh Foster, Horizon3.ai, [The Elephant in the Room: NTLM Coercion and Understanding Its Impact](https://horizon3.ai/attack-research/n0-attack-paths/the-elephant-in-the-room-ntlm-coercion-and-understanding-its-impact/) (January 9, 2024) — documents Microsoft's "by design" stance on PrinterBug and catalogs coercion techniques with their patch status.
+[^2]: Joshua Foster, Horizon3.ai, [The Elephant in the Room: NTLM Coercion and Understanding Its Impact](https://horizon3.ai/attack-research/n0-attack-paths/elephant-room-ntlm-coercion-understanding-its-impact/) (January 9, 2024) — documents Microsoft's "by design" stance on PrinterBug and catalogs coercion techniques with their patch status.
 
 [^3]: Filip Dragovic (Wh04m1001), [DFSCoerce](https://github.com/Wh04m1001/DFSCoerce) (June 2022), the original public disclosure of MS-DFSNM coercion.
 
@@ -142,9 +142,3 @@ As long as one relay target is misconfigured — an AD CS instance without EPA, 
 [^7]: Gilles Lionel (topotam), [PetitPotam](https://github.com/topotam/PetitPotam) (July 2021), the original MS-EFSRPC coercion disclosure.
 
 [^8]: Microsoft, [CVE-2022-30154 — Microsoft File Server Shadow Copy Agent Service Elevation of Privilege Vulnerability](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2022-30154) (June 14, 2022), the ShadowCoerce fix.
-
-[^9]: Radioactive Directory, [Coercion & Relay Attacks](https://radioactivedirectory.com/coercion.html) (January 2026) — comprehensive reference listing coercion techniques, their protocols, patch status, and relay chain details.
-
-[^10]: cbev, [Windows Authentication Coercion to NTLM Relay, Part 3: The Matrix](https://cbev0x.github.io/personal/2026/06/26/Coercion_to_Relay_Research_part_3.html) (June 2026) — lab testing of coercion techniques on Windows Server 2025 with access-control analysis.
-
-[^11]: CERT-EU, [Security Advisory 2022-044 — MS-DFSNM NTLM Relay Attack for Windows Domain Takeover](https://cert.europa.eu/publications/security-advisories/2022-044/) (June 21, 2022) — advisory on DFSCoerce with mitigation recommendations including RPC filters.
