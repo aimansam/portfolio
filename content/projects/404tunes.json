@@ -1,0 +1,86 @@
+{
+  "title": "404 Tunes: Music Player",
+  "category": "App / Flutter",
+  "focus": [
+    "Cross-Platform",
+    "Signed Updates",
+    "No Server"
+  ],
+  "facts": [
+    {
+      "label": "Stack",
+      "value": "Flutter and Dart, with a Kotlin plugin on Android"
+    },
+    {
+      "label": "Platforms",
+      "value": "Android, Windows, macOS and Linux"
+    },
+    {
+      "label": "Playback",
+      "value": "yt-dlp, libmpv on desktop, ExoPlayer on Android"
+    },
+    {
+      "label": "Data",
+      "value": "SQLite on the device"
+    },
+    {
+      "label": "Updates",
+      "value": "Signed with Ed25519 and checked before install"
+    }
+  ],
+  "githubUrl": "https://github.com/aimansam/404tunes",
+  "description": "A music player for Android and desktop that streams from YouTube with yt-dlp. Everything runs inside the app: no server, no account and no ads.",
+  "headerImage": "../assets/images/projects/404tunes/now-playing.webp",
+  "headerImageSize": [
+    1100,
+    700
+  ],
+  "sections": [
+    {
+      "title": "What I Built",
+      "content": [
+        "404 Tunes searches songs and playlists and plays them with a queue, playlists, shuffle and repeat. Several people can share one device with their own profiles, and an optional offline cache keeps played songs for use without internet."
+      ],
+      "bullets": [
+        "Android media notification, lock-screen and headset controls, and background playback.",
+        "Discord Rich Presence on desktop, off by default because it shows the song to friends.",
+        "Releases for Android, Windows, macOS and Linux, built by GitHub Actions from a version tag.",
+        "A personal-use tool: Android builds are sideloaded because Google Play does not allow this kind of app."
+      ]
+    },
+    {
+      "title": "Keeping playback working",
+      "content": [
+        "YouTube keeps changing how it hands out audio, so the app tries several ways in turn. It first asks yt-dlp for a link that needs no challenge, then solves YouTube's challenges with a bundled JavaScript runtime, and if YouTube asks for a bot check it tries other player clients. Each link is checked with a 2-byte range request before it is used, and the next song is looked up while the current one plays.",
+        "yt-dlp updates itself daily, so the app keeps working when YouTube changes."
+      ]
+    },
+    {
+      "title": "Updates you can trust",
+      "content": [
+        "The app updates itself on Windows and Android. Every release carries a list of its files with their sizes and SHA-256 hashes, signed with an Ed25519 key whose public half is built into the app, and nothing is installed unless it matches. Android also refuses an APK that is not signed with the same key as the installed app.",
+        "The release workflow will not publish without the signing secrets, so a debug-signed build cannot be released by accident."
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "image": "../assets/images/projects/404tunes/phone.webp",
+      "caption": "The phone layout: search and now playing."
+    },
+    {
+      "image": "../assets/images/projects/404tunes/search.webp",
+      "caption": "Search results.",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/404tunes/queue.webp",
+      "caption": "The queue, which can be reordered and is saved.",
+      "width": "half"
+    },
+    {
+      "image": "../assets/images/projects/404tunes/playlist.webp",
+      "caption": "A playlist."
+    }
+  ]
+}

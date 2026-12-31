@@ -83,6 +83,7 @@ content/
 ├── blog/
 │   └── posts/               # One folder per post: <slug>/index.md + its images
 └── projects/                # Project case studies (one JSON per project)
+    ├── 404tunes.json
     ├── bad-usb-lab.json
     ├── captain.json
     ├── ciss.json

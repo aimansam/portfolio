@@ -9,11 +9,11 @@ const filters = PROJECTS.filters.filter(({ id }) => id === 'all' || PROJECTS.ite
 <Page
   path="/projects.html"
   title="Projects | Aiman Sam"
-  description="Explore Aiman Sam's security and development projects including a Docker security dashboard, web and binary security tools, a cyber range platform and USB security research."
+  description="Explore Aiman Sam's security and development projects including a Docker security dashboard, web and binary security tools, a cyber range platform, a cross-platform music player and USB security research."
   image={new URL("/assets/images/projects/captain/dashboard-dark.webp", Astro.site).href}
   imageAlt="Captain, a Docker security dashboard"
 >
-  <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Tools and labs I have built: a Docker security dashboard, web and binary testing tools, a cyber range and a Bad USB lab." />
+  <PageTitle kicker="Selected work" title={PROJECTS.heading} intro="Tools and labs I have built: a Docker security dashboard, web and binary testing tools, a cyber range, a music player app and a Bad USB lab." />
   <section aria-label="Projects" class="flex flex-col gap-8 px-4 pb-20 md:px-8 lg:pb-32">
     <Filters target="project-list" label="Project categories" items={filters} />
     <ul id="project-list" class="grid gap-4 md:grid-cols-2">
